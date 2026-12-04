@@ -73,20 +73,6 @@ local function RegisterAuctionatorTab()
   end
 end
 
-local function ShowMissingAuctionatorPopup()
-  if not StaticPopupDialogs["DUMBLISTINGS_MISSING_AUCTIONATOR"] then
-    StaticPopupDialogs["DUMBLISTINGS_MISSING_AUCTIONATOR"] = {
-      text = "DumbListings requires the Auctionator addon to be installed and enabled.",
-      button1 = OKAY or "Okay",
-      timeout = 0,
-      whileDead = true,
-      hideOnEscape = true,
-      preferredIndex = 3,
-    }
-  end
-  StaticPopup_Show("DUMBLISTINGS_MISSING_AUCTIONATOR")
-end
-
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_LOGIN")
@@ -102,9 +88,6 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
     end
   elseif event == "PLAYER_LOGIN" then
     RegisterAuctionatorTab()
-    if not ns.tabRegistered then
-      ShowMissingAuctionatorPopup()
-    end
   elseif event == "AUCTION_HOUSE_CLOSED" then
     if ns.Scanner and ns.Scanner.OnAuctionHouseClosed then
       ns.Scanner:OnAuctionHouseClosed()
