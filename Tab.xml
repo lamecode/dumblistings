@@ -1,0 +1,226 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <Frame name="DumbListingsRowTemplate" virtual="true">
+    <Size y="24"/>
+    <Layers>
+      <Layer level="BACKGROUND">
+        <Texture parentKey="Stripe" setAllPoints="true" hidden="true">
+          <Color r="1" g="1" b="1" a="0.05"/>
+        </Texture>
+      </Layer>
+      <Layer level="ARTWORK">
+        <Texture parentKey="Icon">
+          <Size x="20" y="20"/>
+          <Anchors>
+            <Anchor point="LEFT" x="6" y="0"/>
+          </Anchors>
+        </Texture>
+        <FontString parentKey="QtyText" inherits="GameFontHighlightSmall" justifyH="RIGHT">
+          <Size x="50" y="20"/>
+          <Anchors>
+            <Anchor point="LEFT" x="252" y="0"/>
+          </Anchors>
+        </FontString>
+        <FontString parentKey="UnitBuyoutText" inherits="GameFontHighlightSmall" justifyH="RIGHT">
+          <Size x="118" y="20"/>
+          <Anchors>
+            <Anchor point="LEFT" x="310" y="0"/>
+          </Anchors>
+        </FontString>
+        <FontString parentKey="UnitVendorText" inherits="GameFontHighlightSmall" justifyH="RIGHT">
+          <Size x="118" y="20"/>
+          <Anchors>
+            <Anchor point="LEFT" x="434" y="0"/>
+          </Anchors>
+        </FontString>
+        <FontString parentKey="TotalProfitText" inherits="GameFontHighlightSmall" justifyH="RIGHT">
+          <Size x="118" y="20"/>
+          <Anchors>
+            <Anchor point="LEFT" x="558" y="0"/>
+          </Anchors>
+        </FontString>
+      </Layer>
+    </Layers>
+    <Frames>
+      <Button parentKey="ItemButton">
+        <Size x="214" y="22"/>
+        <Anchors>
+          <Anchor point="LEFT" relativeKey="$parent.Icon" relativePoint="RIGHT" x="6" y="0"/>
+        </Anchors>
+        <Layers>
+          <Layer level="ARTWORK">
+            <FontString parentKey="Text" inherits="GameFontHighlightSmall" justifyH="LEFT" wordWrap="false">
+              <Anchors>
+                <Anchor point="LEFT" x="0" y="0"/>
+                <Anchor point="RIGHT" x="0" y="0"/>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+      </Button>
+      <Button parentKey="BuyoutButton" inherits="UIPanelButtonTemplate" text="Open">
+        <Size x="74" y="20"/>
+        <Anchors>
+          <Anchor point="RIGHT" x="-4" y="0"/>
+        </Anchors>
+      </Button>
+    </Frames>
+  </Frame>
+
+  <Frame name="DumbListingsTabFrameTemplate" virtual="true" inherits="AuctionatorTabFrameTemplate" mixin="DumbListingsTabMixin">
+    <Size x="800" y="430"/>
+    <Scripts>
+      <OnLoad method="OnLoad"/>
+      <OnShow method="OnShow"/>
+      <OnHide method="OnHide"/>
+    </Scripts>
+    <Layers>
+      <Layer level="ARTWORK">
+        <FontString parentKey="MinProfitLabel" inherits="GameFontNormalSmall" text="Min Profit (copper):">
+          <Anchors>
+            <Anchor point="TOPLEFT" x="192" y="-16"/>
+          </Anchors>
+        </FontString>
+        <FontString parentKey="TotalPotentialProfitText" inherits="GameFontNormal" justifyH="RIGHT" text="Total Potential Profit: 0c">
+          <Anchors>
+            <Anchor point="TOPRIGHT" x="-14" y="-14"/>
+          </Anchors>
+        </FontString>
+        <FontString parentKey="StatusText" inherits="GameFontHighlightSmall" justifyH="LEFT" text="Ready. Click Start Scan to search for deals.">
+          <Anchors>
+            <Anchor point="TOPLEFT" x="14" y="-42"/>
+            <Anchor point="TOPRIGHT" x="-14" y="-42"/>
+          </Anchors>
+        </FontString>
+
+        <!-- Column Headers -->
+        <FontString parentKey="HeaderItem" inherits="GameFontNormalSmall" justifyH="LEFT" text="Item">
+          <Size x="230" y="18"/>
+          <Anchors>
+            <Anchor point="TOPLEFT" x="14" y="-62"/>
+          </Anchors>
+        </FontString>
+        <FontString parentKey="HeaderQty" inherits="GameFontNormalSmall" justifyH="RIGHT" text="Qty">
+          <Size x="50" y="18"/>
+          <Anchors>
+            <Anchor point="TOPLEFT" x="260" y="-62"/>
+          </Anchors>
+        </FontString>
+        <FontString parentKey="HeaderUnitBuyout" inherits="GameFontNormalSmall" justifyH="RIGHT" text="Unit Buyout">
+          <Size x="118" y="18"/>
+          <Anchors>
+            <Anchor point="TOPLEFT" x="318" y="-62"/>
+          </Anchors>
+        </FontString>
+        <FontString parentKey="HeaderUnitVendor" inherits="GameFontNormalSmall" justifyH="RIGHT" text="Unit Vendor">
+          <Size x="118" y="18"/>
+          <Anchors>
+            <Anchor point="TOPLEFT" x="442" y="-62"/>
+          </Anchors>
+        </FontString>
+        <FontString parentKey="HeaderTotalProfit" inherits="GameFontNormalSmall" justifyH="RIGHT" text="Total Profit">
+          <Size x="118" y="18"/>
+          <Anchors>
+            <Anchor point="TOPLEFT" x="566" y="-62"/>
+          </Anchors>
+        </FontString>
+        <FontString parentKey="HeaderAction" inherits="GameFontNormalSmall" justifyH="CENTER" text="Action">
+          <Size x="74" y="18"/>
+          <Anchors>
+            <Anchor point="TOPRIGHT" x="-32" y="-62"/>
+          </Anchors>
+        </FontString>
+
+        <Texture parentKey="HeaderDivider">
+          <Size y="1"/>
+          <Color r="0.5" g="0.5" b="0.5" a="0.5"/>
+          <Anchors>
+            <Anchor point="TOPLEFT" x="10" y="-81"/>
+            <Anchor point="TOPRIGHT" x="-10" y="-81"/>
+          </Anchors>
+        </Texture>
+
+        <Texture parentKey="FooterDivider">
+          <Size y="1"/>
+          <Color r="0.5" g="0.5" b="0.5" a="0.5"/>
+          <Anchors>
+            <Anchor point="BOTTOMLEFT" x="10" y="38"/>
+            <Anchor point="BOTTOMRIGHT" x="-10" y="38"/>
+          </Anchors>
+        </Texture>
+
+        <FontString parentKey="SessionProfitText" inherits="GameFontNormal" justifyH="LEFT" text="Session Profit: 0c">
+          <Anchors>
+            <Anchor point="BOTTOMLEFT" x="14" y="12"/>
+          </Anchors>
+        </FontString>
+      </Layer>
+    </Layers>
+    <Frames>
+      <Button parentKey="StartScanButton" inherits="UIPanelButtonTemplate" text="Start Scan">
+        <Size x="90" y="24"/>
+        <Anchors>
+          <Anchor point="TOPLEFT" x="12" y="-10"/>
+        </Anchors>
+        <Scripts>
+          <OnClick>self:GetParent():OnStartScanClicked()</OnClick>
+        </Scripts>
+      </Button>
+
+      <Button parentKey="StopButton" inherits="UIPanelButtonTemplate" text="Stop">
+        <Size x="70" y="24"/>
+        <Anchors>
+          <Anchor point="LEFT" relativeKey="$parent.StartScanButton" relativePoint="RIGHT" x="6" y="0"/>
+        </Anchors>
+        <Scripts>
+          <OnClick>self:GetParent():OnStopScanClicked()</OnClick>
+        </Scripts>
+      </Button>
+
+      <EditBox parentKey="MinProfitBox" inherits="InputBoxTemplate" numeric="true" autoFocus="false" letters="9">
+        <Size x="70" y="22"/>
+        <Anchors>
+          <Anchor point="LEFT" relativeKey="$parent.MinProfitLabel" relativePoint="RIGHT" x="10" y="0"/>
+        </Anchors>
+        <Scripts>
+          <OnTextChanged>self:GetParent():OnMinProfitChanged()</OnTextChanged>
+          <OnEnterPressed>self:ClearFocus()</OnEnterPressed>
+          <OnEscapePressed>self:ClearFocus()</OnEscapePressed>
+        </Scripts>
+      </EditBox>
+
+      <ScrollFrame name="$parentScrollFrame" parentKey="ScrollFrame" inherits="FauxScrollFrameTemplate">
+        <Anchors>
+          <Anchor point="TOPLEFT" x="8" y="-84"/>
+          <Anchor point="BOTTOMRIGHT" x="-30" y="42"/>
+        </Anchors>
+        <Scripts>
+          <OnVerticalScroll>
+            FauxScrollFrame_OnVerticalScroll(self, offset, 24, function()
+              self:GetParent():UpdateRows()
+            end)
+          </OnVerticalScroll>
+        </Scripts>
+      </ScrollFrame>
+
+      <Button parentKey="ClearButton" inherits="UIPanelButtonTemplate" text="Clear Results">
+        <Size x="100" y="24"/>
+        <Anchors>
+          <Anchor point="BOTTOMRIGHT" x="-14" y="7"/>
+        </Anchors>
+        <Scripts>
+          <OnClick>self:GetParent():OnClearResultsClicked()</OnClick>
+        </Scripts>
+      </Button>
+
+      <Button parentKey="RescanButton" inherits="UIPanelButtonTemplate" text="Rescan Results">
+        <Size x="112" y="24"/>
+        <Anchors>
+          <Anchor point="RIGHT" relativeKey="$parent.ClearButton" relativePoint="LEFT" x="-8" y="0"/>
+        </Anchors>
+        <Scripts>
+          <OnClick>self:GetParent():OnRescanResultsClicked()</OnClick>
+        </Scripts>
+      </Button>
+    </Frames>
+  </Frame>
+</Ui>
