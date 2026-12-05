@@ -8,10 +8,26 @@ local DEFAULT_MIN_PROFIT = 1
 
 function ns.FormatMoney(copper)
   local amount = math.max(0, math.floor(tonumber(copper) or 0))
+  if C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString then
+    return C_CurrencyInfo.GetCoinTextureString(amount)
+  end
   if GetCoinTextureString then
     return GetCoinTextureString(amount)
   end
-  return tostring(amount) .. "c"
+
+  local gold = math.floor(amount / 10000)
+  local silver = math.floor((amount % 10000) / 100)
+  local copperRem = amount % 100
+
+  local parts = {}
+  if gold > 0 then
+    table.insert(parts, gold .. "|TInterface\\MoneyFrame\\UI-GoldIcon:12:12:2:0|t")
+  end
+  if silver > 0 or gold > 0 then
+    table.insert(parts, silver .. "|TInterface\\MoneyFrame\\UI-SilverIcon:12:12:2:0|t")
+  end
+  table.insert(parts, copperRem .. "|TInterface\\MoneyFrame\\UI-CopperIcon:12:12:2:0|t")
+  return table.concat(parts, " ")
 end
 
 function ns.GetMinProfit()
