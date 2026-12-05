@@ -296,7 +296,7 @@ local function HandleItemSearchResults(updatedItemKey)
       if quantity < 1 then
         quantity = 1
       end
-      local unitBuyout = info.buyoutAmount / quantity
+      local unitBuyout = info.buyoutAmount
       local lookupTarget = info.itemLink or updatedItemKey.itemID
       local itemName, itemLink, _, _, _, _, _, _, _, itemTexture, sellPrice = GetItemInfoCompat(lookupTarget)
 
@@ -309,8 +309,8 @@ local function HandleItemSearchResults(updatedItemKey)
       end
 
       if sellPrice and sellPrice > 0 and unitBuyout < sellPrice then
-        local totalVendor = sellPrice * quantity
-        local totalProfit = totalVendor - info.buyoutAmount
+        local totalBuyout = unitBuyout * quantity
+        local totalProfit = (sellPrice - unitBuyout) * quantity
         if totalProfit >= state.minProfit then
           table.insert(state.deals, {
             isCommodity = false,
@@ -322,7 +322,7 @@ local function HandleItemSearchResults(updatedItemKey)
             icon = itemTexture or (GetItemIconByIDCompat and GetItemIconByIDCompat(updatedItemKey.itemID)),
             quantity = quantity,
             unitBuyout = unitBuyout,
-            totalBuyout = info.buyoutAmount,
+            totalBuyout = totalBuyout,
             unitVendor = sellPrice,
             totalProfit = totalProfit,
           })
