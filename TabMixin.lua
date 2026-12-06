@@ -48,6 +48,12 @@ function DumbListingsTabMixin:OnLoad()
   if self.MinProfitBox then
     self.MinProfitBox:SetText(tostring(ns.GetMinProfit()))
   end
+  if self.AlarmThresholdBox then
+    self.AlarmThresholdBox:SetText(tostring(ns.GetAlarmThreshold()))
+  end
+  if self.AutoScanCheck then
+    self.AutoScanCheck:SetChecked(ns.IsAutoScanEnabled())
+  end
 
   self:Refresh()
 end
@@ -55,6 +61,12 @@ end
 function DumbListingsTabMixin:OnShow()
   if self.MinProfitBox then
     self.MinProfitBox:SetText(tostring(ns.GetMinProfit()))
+  end
+  if self.AlarmThresholdBox then
+    self.AlarmThresholdBox:SetText(tostring(ns.GetAlarmThreshold()))
+  end
+  if self.AutoScanCheck then
+    self.AutoScanCheck:SetChecked(ns.IsAutoScanEnabled())
   end
   self:Refresh()
 end
@@ -105,6 +117,31 @@ function DumbListingsTabMixin:OnMinProfitChanged()
     if val and val >= 1 then
       ns.SetMinProfit(val)
     end
+  end
+end
+
+function DumbListingsTabMixin:OnAlarmThresholdChanged()
+  if self.AlarmThresholdBox then
+    local val = self.AlarmThresholdBox:GetNumber()
+    if val and val >= 1 then
+      ns.SetAlarmThreshold(val)
+    end
+  end
+end
+
+function DumbListingsTabMixin:OnAutoScanClicked(checked)
+  if self.AlarmThresholdBox then
+    local threshold = ns.SetAlarmThreshold(self.AlarmThresholdBox:GetNumber())
+    self.AlarmThresholdBox:SetText(tostring(threshold))
+    self.AlarmThresholdBox:ClearFocus()
+  end
+  if self.MinProfitBox then
+    local minProfit = ns.SetMinProfit(self.MinProfitBox:GetNumber())
+    self.MinProfitBox:SetText(tostring(minProfit))
+    self.MinProfitBox:ClearFocus()
+  end
+  if ns.Scanner then
+    ns.Scanner:SetAutoScan(checked)
   end
 end
 
@@ -170,6 +207,9 @@ function DumbListingsTabMixin:Refresh()
     self.SessionProfitText:SetText(
       "Session Profit: |cff00ff00" .. ns.FormatMoney(ns.GetSessionProfit()) .. "|r"
     )
+  end
+  if self.AutoScanCheck then
+    self.AutoScanCheck:SetChecked(ns.IsAutoScanEnabled())
   end
 
   self:UpdateRows()

@@ -5,6 +5,7 @@ ns.addonName = addonName
 ns.tabRegistered = false
 
 local DEFAULT_MIN_PROFIT = 1
+local DEFAULT_ALARM_THRESHOLD = 100
 
 function ns.FormatMoney(copper)
   local amount = math.max(0, math.floor(tonumber(copper) or 0))
@@ -62,6 +63,34 @@ function ns.GetSessionProfit()
   return 0
 end
 
+function ns.GetAlarmThreshold()
+  if DumbListingsDB and type(DumbListingsDB.alarmThreshold) == "number" then
+    return math.max(1, math.floor(DumbListingsDB.alarmThreshold))
+  end
+  return DEFAULT_ALARM_THRESHOLD
+end
+
+function ns.SetAlarmThreshold(value)
+  local num = math.floor(tonumber(value) or DEFAULT_ALARM_THRESHOLD)
+  if num < 1 then
+    num = 1
+  end
+  if DumbListingsDB then
+    DumbListingsDB.alarmThreshold = num
+  end
+  return num
+end
+
+function ns.IsAutoScanEnabled()
+  return DumbListingsDB and DumbListingsDB.autoScanEnabled == true
+end
+
+function ns.SetAutoScanEnabled(enabled)
+  if DumbListingsDB then
+    DumbListingsDB.autoScanEnabled = enabled and true or false
+  end
+end
+
 local function InitSavedVariables()
   DumbListingsDB = DumbListingsDB or {}
   if type(DumbListingsDB.sessionProfit) ~= "number" then
@@ -69,6 +98,12 @@ local function InitSavedVariables()
   end
   if type(DumbListingsDB.minProfit) ~= "number" or DumbListingsDB.minProfit < 1 then
     DumbListingsDB.minProfit = DEFAULT_MIN_PROFIT
+  end
+  if type(DumbListingsDB.alarmThreshold) ~= "number" or DumbListingsDB.alarmThreshold < 1 then
+    DumbListingsDB.alarmThreshold = DEFAULT_ALARM_THRESHOLD
+  end
+  if type(DumbListingsDB.autoScanEnabled) ~= "boolean" then
+    DumbListingsDB.autoScanEnabled = false
   end
 end
 

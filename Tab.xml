@@ -153,6 +153,12 @@
             <Anchor point="BOTTOMLEFT" x="14" y="12"/>
           </Anchors>
         </FontString>
+
+        <FontString parentKey="AlarmThresholdLabel" inherits="GameFontNormalSmall" text="Alarm >= (c):">
+          <Anchors>
+            <Anchor point="BOTTOMLEFT" x="342" y="13"/>
+          </Anchors>
+        </FontString>
       </Layer>
     </Layers>
     <Frames>
@@ -201,6 +207,36 @@
           </OnVerticalScroll>
         </Scripts>
       </ScrollFrame>
+
+      <CheckButton parentKey="AutoScanCheck" inherits="UICheckButtonTemplate">
+        <Size x="24" y="24"/>
+        <Anchors>
+          <Anchor point="BOTTOMLEFT" x="215" y="7"/>
+        </Anchors>
+        <Scripts>
+          <OnLoad>
+            if self.Text then
+              self.Text:SetText("Autoscan (2m)")
+              self.Text:SetFontObject(GameFontNormalSmall)
+            end
+          </OnLoad>
+          <OnClick>
+            self:GetParent():OnAutoScanClicked(self:GetChecked())
+          </OnClick>
+        </Scripts>
+      </CheckButton>
+
+      <EditBox parentKey="AlarmThresholdBox" inherits="InputBoxTemplate" numeric="true" autoFocus="false" letters="9">
+        <Size x="65" y="22"/>
+        <Anchors>
+          <Anchor point="LEFT" relativeKey="$parent.AlarmThresholdLabel" relativePoint="RIGHT" x="10" y="0"/>
+        </Anchors>
+        <Scripts>
+          <OnTextChanged>self:GetParent():OnAlarmThresholdChanged()</OnTextChanged>
+          <OnEnterPressed>self:ClearFocus()</OnEnterPressed>
+          <OnEscapePressed>self:ClearFocus()</OnEscapePressed>
+        </Scripts>
+      </EditBox>
 
       <Button parentKey="ClearButton" inherits="UIPanelButtonTemplate" text="Clear Results">
         <Size x="100" y="24"/>

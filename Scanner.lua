@@ -12,6 +12,7 @@ local BROWSE_THROTTLE_SECONDS = 0.1
 local RETRY_THROTTLE_SECONDS = 0.5
 local SUBSEARCH_TIMEOUT_SECONDS = 3.0
 local MAX_ITEM_KEY_RETRIES = 10
+local AUTOSCAN_INTERVAL_SECONDS = 120
 
 local state = {
   isScanning = false,
@@ -28,6 +29,7 @@ local state = {
   subSearchTimer = nil,
   subSearchTimeoutTimer = nil,
   browseMoreTimer = nil,
+  autoScanTimer = nil,
   deals = {},
   statusText = "Ready. Click Start Scan to search for deals.",
 }
@@ -76,6 +78,60 @@ end
 local function UpdateStatus(text)
   state.statusText = text
   NotifyUI()
+end
+
+local function CancelAutoScanTimer()
+  if state.autoScanTimer then
+    state.autoScanTimer:Cancel()
+    state.autoScanTimer = nil
+  end
+end
+
+local function CheckAndPlayAlarm()
+  if not ns.IsAutoScanEnabled or not ns.IsAutoScanEnabled() then
+    return
+  end
+  local threshold = ns.GetAlarmThreshold and ns.GetAlarmThreshold() or 100
+  local hasAlarmDeal = false
+  for _, deal in ipairs(state.deals) do
+    if (deal.totalProfit or 0) >= threshold then
+      hasAlarmDeal = true
+      break
+    end
+  end
+  if hasAlarmDeal then
+    local soundID = (SOUNDKIT and SOUNDKIT.RAID_WARNING) or 8959
+    if PlaySound then
+      PlaySound(soundID, "Master")
+    end
+    if FlashClientIcon then
+      FlashClientIcon()
+    end
+  end
+end
+
+local function ScheduleAutoScan()
+  CancelAutoScanTimer()
+  if not ns.IsAutoScanEnabled or not ns.IsAutoScanEnabled() then
+    return
+  end
+  if not AuctionHouseFrame or not AuctionHouseFrame:IsShown() then
+    return
+  end
+  state.autoScanTimer = C_Timer.NewTimer(AUTOSCAN_INTERVAL_SECONDS, function()
+    state.autoScanTimer = nil
+    if ns.IsAutoScanEnabled and ns.IsAutoScanEnabled() and AuctionHouseFrame and AuctionHouseFrame:IsShown() and not state.isScanning then
+      Scanner:Start(ns.GetMinProfit())
+    end
+  end)
+end
+
+local function FinishScan()
+  state.isScanning = false
+  CheckAndPlayAlarm()
+  ScheduleAutoScan()
+  local suffix = (ns.IsAutoScanEnabled and ns.IsAutoScanEnabled()) and " [Autoscan: 2m]" or ""
+  UpdateStatus(string.format("Scan complete. (%d deals found)%s", #state.deals, suffix))
 end
 
 local function SortDeals()
@@ -159,8 +215,7 @@ function Scanner:ProcessNextSubSearch()
   local nextKey = table.remove(state.subSearchQueue, 1)
   if not nextKey then
     if state.browseComplete and state.pendingItemInfoCount <= 0 then
-      state.isScanning = false
-      UpdateStatus(string.format("Scan complete. (%d deals found)", #state.deals))
+      FinishScan()
     else
       UpdateStatus(string.format(
         "Scanning browse results... (%d queued, %d deals found)",
@@ -234,8 +289,7 @@ local function RequestMoreBrowseIfNeeded()
         #state.deals
       ))
     else
-      state.isScanning = false
-      UpdateStatus(string.format("Scan complete. (%d deals found)", #state.deals))
+      FinishScan()
     end
     return
   end
@@ -421,6 +475,7 @@ function Scanner:Start(minProfit)
   end
 
   CancelTimers()
+  CancelAutoScanTimer()
 
   state.isScanning = true
   state.browseComplete = false
@@ -494,11 +549,34 @@ function Scanner:RescanResults(minProfit)
   ScheduleNextSubSearch(0.05, true)
 end
 
+function Scanner:SetAutoScan(enabled)
+  if ns.SetAutoScanEnabled then
+    ns.SetAutoScanEnabled(enabled)
+  end
+  if enabled then
+    if AuctionHouseFrame and AuctionHouseFrame:IsShown() then
+      if not state.isScanning then
+        self:Start(ns.GetMinProfit())
+      end
+    end
+  else
+    CancelAutoScanTimer()
+    if not state.isScanning then
+      UpdateStatus("Autoscan disabled.")
+    end
+  end
+end
+
 function Scanner:Stop()
+  CancelTimers()
+  CancelAutoScanTimer()
+  if ns.SetAutoScanEnabled then
+    ns.SetAutoScanEnabled(false)
+  end
   if not state.isScanning then
+    NotifyUI()
     return
   end
-  CancelTimers()
   state.isScanning = false
   state.activeSubSearchKey = nil
   UpdateStatus(string.format("Scan stopped. (%d deals found)", #state.deals))
@@ -514,6 +592,7 @@ end
 
 function Scanner:OnAuctionHouseClosed()
   CancelTimers()
+  CancelAutoScanTimer()
   state.isScanning = false
   state.browseComplete = false
   state.activeSubSearchKey = nil
@@ -624,8 +703,7 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1, arg2)
       if #state.subSearchQueue > 0 then
         ScheduleNextSubSearch(SUBSEARCH_THROTTLE_SECONDS, false)
       elseif state.pendingItemInfoCount <= 0 then
-        state.isScanning = false
-        UpdateStatus(string.format("Scan complete. (%d deals found)", #state.deals))
+        FinishScan()
       end
     end
 
