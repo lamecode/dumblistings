@@ -35,7 +35,7 @@
         <FontString parentKey="TotalProfitText" inherits="GameFontHighlightSmall" justifyH="RIGHT">
           <Size x="118" y="20"/>
           <Anchors>
-            <Anchor point="LEFT" x="558" y="0"/>
+            <Anchor point="LEFT" x="546" y="0"/>
           </Anchors>
         </FontString>
       </Layer>
@@ -132,7 +132,7 @@
         <FontString parentKey="HeaderTotalProfit" inherits="GameFontNormalSmall" justifyH="RIGHT" text="Total Profit">
           <Size x="118" y="18"/>
           <Anchors>
-            <Anchor point="TOPLEFT" x="566" y="-62"/>
+            <Anchor point="TOPLEFT" x="554" y="-62"/>
           </Anchors>
         </FontString>
         <FontString parentKey="HeaderAction" inherits="GameFontNormalSmall" justifyH="CENTER" text="Action">
