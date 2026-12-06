@@ -1,12 +1,13 @@
 local _, ns = ...
 
-local NUM_VISIBLE_ROWS = 12
+local NUM_VISIBLE_ROWS = 10
 local ROW_HEIGHT = 24
 
 DumbListingsTabMixin = {}
 
 function DumbListingsTabMixin:OnLoad()
   ns.Tab = self
+  self.elapsedSinceUpdate = 0
 
   self.rows = {}
   for i = 1, NUM_VISIBLE_ROWS do
@@ -48,17 +49,28 @@ function DumbListingsTabMixin:OnLoad()
   if self.MinProfitBox then
     self.MinProfitBox:SetText(tostring(ns.GetMinProfit()))
   end
-  if self.AlarmThresholdLabel then
-    self.AlarmThresholdLabel:SetText("Alarm >= |TInterface\\MoneyFrame\\UI-CopperIcon:12:12:0:0|t:")
+
+  local panel = self.AutoScanPanel
+  if panel then
+    if panel.DealThresholdLabel then
+      panel.DealThresholdLabel:SetText("Deal Warning >= |TInterface\\MoneyFrame\\UI-CopperIcon:12:12:0:0|t:")
+    end
+    if panel.InsaneThresholdLabel then
+      panel.InsaneThresholdLabel:SetText("Insane Deal >= |TInterface\\MoneyFrame\\UI-CopperIcon:12:12:0:0|t:")
+    end
+    if panel.DealThresholdBox then
+      panel.DealThresholdBox:SetText(tostring(ns.GetAlarmThreshold()))
+    end
+    if panel.InsaneThresholdBox then
+      panel.InsaneThresholdBox:SetText(tostring(ns.GetInsaneThreshold()))
+    end
+    if panel.MuteOtherCheck then
+      panel.MuteOtherCheck:SetChecked(ns.IsMuteOtherChannelsEnabled())
+    end
+    self:InitSoundDropdown(panel.DealSoundDropdown, ns.GetAlarmSound, ns.SetAlarmSound)
+    self:InitSoundDropdown(panel.InsaneSoundDropdown, ns.GetInsaneSound, ns.SetInsaneSound)
+    self:InitMuteChannelsDropdown(panel.MuteChannelsDropdown)
   end
-  if self.AlarmThresholdBox then
-    self.AlarmThresholdBox:SetText(tostring(ns.GetAlarmThreshold()))
-  end
-  if self.AutoScanCheck then
-    self.AutoScanCheck:SetChecked(ns.IsAutoScanEnabled())
-  end
-  self.elapsedSinceUpdate = 0
-  self:InitAlarmSoundDropdown()
 
   self:Refresh()
 end
@@ -67,17 +79,23 @@ function DumbListingsTabMixin:OnShow()
   if self.MinProfitBox then
     self.MinProfitBox:SetText(tostring(ns.GetMinProfit()))
   end
-  if self.AlarmThresholdLabel then
-    self.AlarmThresholdLabel:SetText("Alarm >= |TInterface\\MoneyFrame\\UI-CopperIcon:12:12:0:0|t:")
-  end
-  if self.AlarmThresholdBox then
-    self.AlarmThresholdBox:SetText(tostring(ns.GetAlarmThreshold()))
-  end
-  if self.AutoScanCheck then
-    self.AutoScanCheck:SetChecked(ns.IsAutoScanEnabled())
-  end
-  if self.AlarmSoundDropdown and UIDropDownMenu_SetText then
-    UIDropDownMenu_SetText(self.AlarmSoundDropdown, ns.GetAlarmSoundLabel())
+  local panel = self.AutoScanPanel
+  if panel then
+    if panel.DealThresholdBox then
+      panel.DealThresholdBox:SetText(tostring(ns.GetAlarmThreshold()))
+    end
+    if panel.InsaneThresholdBox then
+      panel.InsaneThresholdBox:SetText(tostring(ns.GetInsaneThreshold()))
+    end
+    if panel.MuteOtherCheck then
+      panel.MuteOtherCheck:SetChecked(ns.IsMuteOtherChannelsEnabled())
+    end
+    if panel.DealSoundDropdown and UIDropDownMenu_SetText then
+      UIDropDownMenu_SetText(panel.DealSoundDropdown, ns.GetAlarmSoundLabel(ns.GetAlarmSound()))
+    end
+    if panel.InsaneSoundDropdown and UIDropDownMenu_SetText then
+      UIDropDownMenu_SetText(panel.InsaneSoundDropdown, ns.GetAlarmSoundLabel(ns.GetInsaneSound()))
+    end
   end
   self:Refresh()
 end
@@ -114,6 +132,80 @@ function DumbListingsTabMixin:UpdateLastScanText()
     local hours = math.floor(diff / 3600)
     local mins = math.floor((diff % 3600) / 60)
     self.LastScanText:SetText(string.format("Last scan: %dh %dm ago", hours, mins))
+  end
+end
+
+function DumbListingsTabMixin:InitSoundDropdown(dropdown, getter, setter)
+  if not dropdown or not UIDropDownMenu_Initialize then
+    return
+  end
+  UIDropDownMenu_SetWidth(dropdown, 108)
+  UIDropDownMenu_Initialize(dropdown, function(_, level)
+    local current = getter()
+    for _, entry in ipairs(ns.GetAvailableSounds()) do
+      local info = UIDropDownMenu_CreateInfo()
+      if entry.isHeader then
+        info.text = entry.label
+        info.isTitle = true
+        info.notCheckable = true
+      else
+        info.text = entry.label
+        info.value = entry.key
+        info.checked = (entry.key == current)
+        info.func = function()
+          setter(entry.key)
+          UIDropDownMenu_SetText(dropdown, entry.label)
+          ns.PlayAlarmSound(entry.key)
+        end
+      end
+      UIDropDownMenu_AddButton(info, level)
+    end
+  end)
+  UIDropDownMenu_SetText(dropdown, ns.GetAlarmSoundLabel(getter()))
+end
+
+function DumbListingsTabMixin:InitMuteChannelsDropdown(dropdown)
+  if not dropdown or not UIDropDownMenu_Initialize then
+    return
+  end
+  UIDropDownMenu_SetWidth(dropdown, 120)
+  UIDropDownMenu_Initialize(dropdown, function(_, level)
+    for _, ch in ipairs(ns.GetMuteChannelList()) do
+      local info = UIDropDownMenu_CreateInfo()
+      info.text = ch.label
+      info.keepShownOnClick = true
+      info.checked = ns.IsChannelMutedInSettings(ch.cvar)
+      info.func = function(_, _, _, checked)
+        local newState = not ns.IsChannelMutedInSettings(ch.cvar)
+        ns.SetChannelMutedInSettings(ch.cvar, newState)
+        if ns.IsAutoScanEnabled() and ns.IsMuteOtherChannelsEnabled() then
+          ns.ApplyChannelMutes(true)
+        end
+      end
+      UIDropDownMenu_AddButton(info, level)
+    end
+  end)
+  UIDropDownMenu_SetText(dropdown, "Mute Channels")
+end
+
+function DumbListingsTabMixin:CommitThresholds()
+  local panel = self.AutoScanPanel
+  if not panel then
+    return
+  end
+  if panel.DealThresholdBox then
+    local val = panel.DealThresholdBox:GetNumber()
+    if val and val >= 1 then
+      ns.SetAlarmThreshold(val)
+    end
+    panel.DealThresholdBox:SetText(tostring(ns.GetAlarmThreshold()))
+  end
+  if panel.InsaneThresholdBox then
+    local val = panel.InsaneThresholdBox:GetNumber()
+    if val and val >= 1 then
+      ns.SetInsaneThreshold(val)
+    end
+    panel.InsaneThresholdBox:SetText(tostring(ns.GetInsaneThreshold()))
   end
 end
 
@@ -162,79 +254,59 @@ function DumbListingsTabMixin:OnMinProfitChanged()
   end
 end
 
-function DumbListingsTabMixin:OnAlarmThresholdChanged()
-  if self.AlarmThresholdBox then
-    local val = self.AlarmThresholdBox:GetNumber()
-    if val and val >= 1 then
-      ns.SetAlarmThreshold(val)
-    end
-  end
+function DumbListingsTabMixin:OnDealThresholdCommit()
+  self:CommitThresholds()
 end
 
-function DumbListingsTabMixin:InitAlarmSoundDropdown()
-  if not self.AlarmSoundDropdown or not UIDropDownMenu_Initialize then
-    return
-  end
-  local dropdown = self.AlarmSoundDropdown
-  UIDropDownMenu_SetWidth(dropdown, 130)
-  UIDropDownMenu_Initialize(dropdown, function(_, level)
-    local current = ns.GetAlarmSound()
-    for _, entry in ipairs(ns.GetAvailableSounds()) do
-      local info = UIDropDownMenu_CreateInfo()
-      if entry.isHeader then
-        info.text = entry.label
-        info.isTitle = true
-        info.notCheckable = true
-      else
-        info.text = entry.label
-        info.value = entry.key
-        info.checked = (entry.key == current)
-        info.func = function()
-          ns.SetAlarmSound(entry.key)
-          UIDropDownMenu_SetText(dropdown, entry.label)
-          ns.PlayAlarmSound(entry.key)
-        end
-      end
-      UIDropDownMenu_AddButton(info, level)
-    end
-  end)
-  UIDropDownMenu_SetText(dropdown, ns.GetAlarmSoundLabel())
+function DumbListingsTabMixin:OnInsaneThresholdCommit()
+  self:CommitThresholds()
 end
 
-function DumbListingsTabMixin:OnTestSoundClicked()
-  if ns.PlayAlarmSound then
-    ns.PlayAlarmSound()
-  end
-end
-
-function DumbListingsTabMixin:OnAutoScanHelpEnter(anchorFrame)
-  GameTooltip:SetOwner(anchorFrame or self, "ANCHOR_TOP")
-  GameTooltip:SetText("Autoscan & Alarm", 1, 0.82, 0)
-  GameTooltip:AddLine("When Autoscan (2m) is checked, DumbListings automatically scans the Auction House every 2 minutes while the AH window is open.", 1, 1, 1, true)
-  GameTooltip:AddLine(" ", 1, 1, 1)
-  GameTooltip:AddLine("If any deal has a Total Profit at or above the Alarm threshold (entered in copper), your selected alarm sound plays and the WoW taskbar icon flashes.", 1, 1, 1, true)
-  GameTooltip:AddLine(" ", 1, 1, 1)
-  GameTooltip:AddLine("Copper conversion:", 1, 0.82, 0)
-  GameTooltip:AddLine("100 = 1s  |  1000 = 10s  |  10000 = 1g", 0.8, 1, 0.8)
-  GameTooltip:AddLine(" ", 1, 1, 1)
-  GameTooltip:AddLine("Tip: Enable 'Sound in Background' in WoW Audio settings to hear the alarm while alt-tabbed.", 0.7, 0.85, 1, true)
-  GameTooltip:Show()
-end
-
-function DumbListingsTabMixin:OnAutoScanClicked(checked)
-  if self.AlarmThresholdBox then
-    local threshold = ns.SetAlarmThreshold(self.AlarmThresholdBox:GetNumber())
-    self.AlarmThresholdBox:SetText(tostring(threshold))
-    self.AlarmThresholdBox:ClearFocus()
-  end
+function DumbListingsTabMixin:OnAutoScanToggleClicked()
+  self:CommitThresholds()
   if self.MinProfitBox then
     local minProfit = ns.SetMinProfit(self.MinProfitBox:GetNumber())
     self.MinProfitBox:SetText(tostring(minProfit))
     self.MinProfitBox:ClearFocus()
   end
+  local newState = not ns.IsAutoScanEnabled()
   if ns.Scanner then
-    ns.Scanner:SetAutoScan(checked)
+    ns.Scanner:SetAutoScan(newState)
   end
+  self:Refresh()
+end
+
+function DumbListingsTabMixin:OnMuteOtherClicked(checked)
+  ns.SetMuteOtherChannelsEnabled(checked)
+  if ns.IsAutoScanEnabled() then
+    ns.ApplyChannelMutes(checked)
+  end
+end
+
+function DumbListingsTabMixin:OnTestDealSoundClicked()
+  if ns.PlayAlarmSound then
+    ns.PlayAlarmSound(ns.GetAlarmSound())
+  end
+end
+
+function DumbListingsTabMixin:OnTestInsaneSoundClicked()
+  if ns.PlayAlarmSound then
+    ns.PlayAlarmSound(ns.GetInsaneSound())
+  end
+end
+
+function DumbListingsTabMixin:OnAutoScanHelpEnter(anchorFrame)
+  GameTooltip:SetOwner(anchorFrame or self, "ANCHOR_TOP")
+  GameTooltip:SetText("Autoscan & Deal Warnings", 1, 0.82, 0)
+  GameTooltip:AddLine("Clicking Scan in this panel toggles Autoscan (every 2 minutes while the AH is open). Top Start Scan only scans once.", 1, 1, 1, true)
+  GameTooltip:AddLine(" ", 1, 1, 1)
+  GameTooltip:AddLine("Deal Warning plays when any deal's Total Profit reaches the Deal threshold. Insane Deal Warning plays instead when profit reaches the Insane threshold (must be greater than Deal Warning).", 1, 1, 1, true)
+  GameTooltip:AddLine(" ", 1, 1, 1)
+  GameTooltip:AddLine("Mute other channels temporarily mutes the checked WoW audio channels (Master stays on) while Autoscan is active.", 1, 1, 1, true)
+  GameTooltip:AddLine(" ", 1, 1, 1)
+  GameTooltip:AddLine("Copper conversion:", 1, 0.82, 0)
+  GameTooltip:AddLine("100 = 1s  |  1000 = 10s  |  10000 = 1g", 0.8, 1, 0.8)
+  GameTooltip:Show()
 end
 
 function DumbListingsTabMixin:UpdateRows()
@@ -257,10 +329,8 @@ function DumbListingsTabMixin:UpdateRows()
       row.UnitBuyoutText:SetText(ns.FormatMoney(deal.unitBuyout))
       row.UnitVendorText:SetText(ns.FormatMoney(deal.unitVendor))
       row.TotalProfitText:SetText("|cff00ff00" .. ns.FormatMoney(deal.totalProfit) .. "|r")
-
       row.BuyoutButton:SetText("Open")
       row.BuyoutButton:Enable()
-
       row:Show()
     else
       row.deal = nil
@@ -301,8 +371,20 @@ function DumbListingsTabMixin:Refresh()
       "Session Profit: |cff00ff00" .. ns.FormatMoney(ns.GetSessionProfit()) .. "|r"
     )
   end
-  if self.AutoScanCheck then
-    self.AutoScanCheck:SetChecked(ns.IsAutoScanEnabled())
+
+  local panel = self.AutoScanPanel
+  if panel then
+    local autoOn = ns.IsAutoScanEnabled()
+    if panel.AutoScanButton then
+      if autoOn then
+        panel.AutoScanButton:SetText("|cff00ff00Autoscan: ON|r")
+      else
+        panel.AutoScanButton:SetText("Scan (Auto 2m)")
+      end
+    end
+    if panel.MuteOtherCheck then
+      panel.MuteOtherCheck:SetChecked(ns.IsMuteOtherChannelsEnabled())
+    end
   end
 
   self:UpdateRows()

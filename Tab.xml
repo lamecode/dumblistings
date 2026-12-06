@@ -94,13 +94,7 @@
         <FontString parentKey="StatusText" inherits="GameFontHighlightSmall" justifyH="LEFT" text="Ready. Click Start Scan to search for deals.">
           <Anchors>
             <Anchor point="TOPLEFT" x="14" y="-42"/>
-            <Anchor point="TOPRIGHT" x="-270" y="-42"/>
-          </Anchors>
-        </FontString>
-
-        <FontString parentKey="AlarmSoundLabel" inherits="GameFontNormalSmall" text="Sound:">
-          <Anchors>
-            <Anchor point="TOPRIGHT" x="-220" y="-42"/>
+            <Anchor point="TOPRIGHT" x="-14" y="-42"/>
           </Anchors>
         </FontString>
 
@@ -155,20 +149,14 @@
           <Size y="1"/>
           <Color r="0.5" g="0.5" b="0.5" a="0.5"/>
           <Anchors>
-            <Anchor point="BOTTOMLEFT" x="10" y="38"/>
-            <Anchor point="BOTTOMRIGHT" x="-10" y="38"/>
+            <Anchor point="BOTTOMLEFT" x="10" y="102"/>
+            <Anchor point="BOTTOMRIGHT" x="-10" y="102"/>
           </Anchors>
         </Texture>
 
         <FontString parentKey="SessionProfitText" inherits="GameFontNormal" justifyH="LEFT" text="Session Profit: 0c">
           <Anchors>
-            <Anchor point="BOTTOMLEFT" x="14" y="12"/>
-          </Anchors>
-        </FontString>
-
-        <FontString parentKey="AlarmThresholdLabel" inherits="GameFontNormalSmall" text="Alarm >= (c):">
-          <Anchors>
-            <Anchor point="BOTTOMLEFT" x="342" y="13"/>
+            <Anchor point="BOTTOMLEFT" x="14" y="79"/>
           </Anchors>
         </FontString>
       </Layer>
@@ -206,26 +194,10 @@
         </Scripts>
       </EditBox>
 
-      <Frame name="$parentAlarmSoundDropdown" parentKey="AlarmSoundDropdown" inherits="UIDropDownMenuTemplate">
-        <Anchors>
-          <Anchor point="TOPRIGHT" x="-44" y="-34"/>
-        </Anchors>
-      </Frame>
-
-      <Button parentKey="TestSoundButton" inherits="UIPanelButtonTemplate" text="Test">
-        <Size x="44" y="22"/>
-        <Anchors>
-          <Anchor point="TOPRIGHT" x="-14" y="-37"/>
-        </Anchors>
-        <Scripts>
-          <OnClick>self:GetParent():OnTestSoundClicked()</OnClick>
-        </Scripts>
-      </Button>
-
       <ScrollFrame name="$parentScrollFrame" parentKey="ScrollFrame" inherits="FauxScrollFrameTemplate">
         <Anchors>
           <Anchor point="TOPLEFT" x="8" y="-84"/>
-          <Anchor point="BOTTOMRIGHT" x="-30" y="42"/>
+          <Anchor point="BOTTOMRIGHT" x="-30" y="105"/>
         </Anchors>
         <Scripts>
           <OnVerticalScroll>
@@ -236,51 +208,10 @@
         </Scripts>
       </ScrollFrame>
 
-      <CheckButton parentKey="AutoScanCheck" inherits="UICheckButtonTemplate">
-        <Size x="24" y="24"/>
-        <Anchors>
-          <Anchor point="BOTTOMLEFT" x="215" y="7"/>
-        </Anchors>
-        <Scripts>
-          <OnLoad>
-            if self.Text then
-              self.Text:SetText("Autoscan (2m)")
-              self.Text:SetFontObject(GameFontNormalSmall)
-            end
-          </OnLoad>
-          <OnClick>
-            self:GetParent():OnAutoScanClicked(self:GetChecked())
-          </OnClick>
-        </Scripts>
-      </CheckButton>
-
-      <EditBox parentKey="AlarmThresholdBox" inherits="InputBoxTemplate" numeric="true" autoFocus="false" letters="9">
-        <Size x="65" y="22"/>
-        <Anchors>
-          <Anchor point="LEFT" relativeKey="$parent.AlarmThresholdLabel" relativePoint="RIGHT" x="10" y="0"/>
-        </Anchors>
-        <Scripts>
-          <OnTextChanged>self:GetParent():OnAlarmThresholdChanged()</OnTextChanged>
-          <OnEnterPressed>self:ClearFocus()</OnEnterPressed>
-          <OnEscapePressed>self:ClearFocus()</OnEscapePressed>
-        </Scripts>
-      </EditBox>
-
-      <Button parentKey="AutoScanHelpButton" inherits="UIPanelButtonTemplate" text="?">
-        <Size x="22" y="22"/>
-        <Anchors>
-          <Anchor point="LEFT" relativeKey="$parent.AlarmThresholdBox" relativePoint="RIGHT" x="4" y="0"/>
-        </Anchors>
-        <Scripts>
-          <OnEnter>self:GetParent():OnAutoScanHelpEnter(self)</OnEnter>
-          <OnLeave>GameTooltip:Hide()</OnLeave>
-        </Scripts>
-      </Button>
-
       <Button parentKey="ClearButton" inherits="UIPanelButtonTemplate" text="Clear Results">
         <Size x="100" y="24"/>
         <Anchors>
-          <Anchor point="BOTTOMRIGHT" x="-14" y="7"/>
+          <Anchor point="BOTTOMRIGHT" x="-14" y="73"/>
         </Anchors>
         <Scripts>
           <OnClick>self:GetParent():OnClearResultsClicked()</OnClick>
@@ -296,6 +227,148 @@
           <OnClick>self:GetParent():OnRescanResultsClicked()</OnClick>
         </Scripts>
       </Button>
+
+      <!-- Dedicated Autoscan Bottom Panel -->
+      <Frame parentKey="AutoScanPanel">
+        <Size y="64"/>
+        <Anchors>
+          <Anchor point="BOTTOMLEFT" x="8" y="6"/>
+          <Anchor point="BOTTOMRIGHT" x="-8" y="6"/>
+        </Anchors>
+        <Layers>
+          <Layer level="BACKGROUND">
+            <Texture setAllPoints="true">
+              <Color r="0" g="0" b="0" a="0.35"/>
+            </Texture>
+          </Layer>
+          <Layer level="BORDER">
+            <Texture>
+              <Size y="1"/>
+              <Color r="0.45" g="0.45" b="0.45" a="0.6"/>
+              <Anchors>
+                <Anchor point="TOPLEFT"/>
+                <Anchor point="TOPRIGHT"/>
+              </Anchors>
+            </Texture>
+          </Layer>
+          <Layer level="ARTWORK">
+            <FontString parentKey="DealThresholdLabel" inherits="GameFontNormalSmall" text="Deal Warning &gt;= c:">
+              <Anchors>
+                <Anchor point="TOPLEFT" x="10" y="-40"/>
+              </Anchors>
+            </FontString>
+            <FontString parentKey="InsaneThresholdLabel" inherits="GameFontNormalSmall" text="Insane Deal &gt;= c:">
+              <Anchors>
+                <Anchor point="TOPLEFT" x="392" y="-40"/>
+              </Anchors>
+            </FontString>
+          </Layer>
+        </Layers>
+        <Frames>
+          <!-- Row 1: Autoscan Toggle, Help, Mute Other Channels, Channels Dropdown -->
+          <Button parentKey="AutoScanButton" inherits="UIPanelButtonTemplate" text="Scan (Auto 2m)">
+            <Size x="112" y="22"/>
+            <Anchors>
+              <Anchor point="TOPLEFT" x="8" y="-6"/>
+            </Anchors>
+            <Scripts>
+              <OnClick>self:GetParent():GetParent():OnAutoScanToggleClicked()</OnClick>
+            </Scripts>
+          </Button>
+
+          <Button parentKey="AutoScanHelpButton" inherits="UIPanelButtonTemplate" text="?">
+            <Size x="22" y="22"/>
+            <Anchors>
+              <Anchor point="LEFT" relativeKey="$parent.AutoScanButton" relativePoint="RIGHT" x="4" y="0"/>
+            </Anchors>
+            <Scripts>
+              <OnEnter>self:GetParent():GetParent():OnAutoScanHelpEnter(self)</OnEnter>
+              <OnLeave>GameTooltip:Hide()</OnLeave>
+            </Scripts>
+          </Button>
+
+          <CheckButton parentKey="MuteOtherCheck" inherits="UICheckButtonTemplate">
+            <Size x="24" y="24"/>
+            <Anchors>
+              <Anchor point="LEFT" relativeKey="$parent.AutoScanHelpButton" relativePoint="RIGHT" x="14" y="0"/>
+            </Anchors>
+            <Scripts>
+              <OnLoad>
+                if self.Text then
+                  self.Text:SetText("Mute other channels")
+                  self.Text:SetFontObject(GameFontNormalSmall)
+                end
+              </OnLoad>
+              <OnClick>
+                self:GetParent():GetParent():OnMuteOtherClicked(self:GetChecked())
+              </OnClick>
+            </Scripts>
+          </CheckButton>
+
+          <Frame name="$parentMuteChannelsDropdown" parentKey="MuteChannelsDropdown" inherits="UIDropDownMenuTemplate">
+            <Anchors>
+              <Anchor point="TOPLEFT" x="285" y="-3"/>
+            </Anchors>
+          </Frame>
+
+          <!-- Row 2: Deal Warning & Insane Deal Warning -->
+          <EditBox parentKey="DealThresholdBox" inherits="InputBoxTemplate" numeric="true" autoFocus="false" letters="9">
+            <Size x="54" y="20"/>
+            <Anchors>
+              <Anchor point="LEFT" relativeKey="$parent.DealThresholdLabel" relativePoint="RIGHT" x="8" y="0"/>
+            </Anchors>
+            <Scripts>
+              <OnEnterPressed>self:GetParent():GetParent():OnDealThresholdCommit(); self:ClearFocus()</OnEnterPressed>
+              <OnEditFocusLost>self:GetParent():GetParent():OnDealThresholdCommit()</OnEditFocusLost>
+              <OnEscapePressed>self:ClearFocus()</OnEscapePressed>
+            </Scripts>
+          </EditBox>
+
+          <Frame name="$parentDealSoundDropdown" parentKey="DealSoundDropdown" inherits="UIDropDownMenuTemplate">
+            <Anchors>
+              <Anchor point="LEFT" relativeKey="$parent.DealThresholdBox" relativePoint="RIGHT" x="-8" y="-2"/>
+            </Anchors>
+          </Frame>
+
+          <Button parentKey="TestDealSoundButton" inherits="UIPanelButtonTemplate" text="Test">
+            <Size x="38" y="20"/>
+            <Anchors>
+              <Anchor point="LEFT" relativeKey="$parent.DealSoundDropdown" relativePoint="RIGHT" x="-10" y="2"/>
+            </Anchors>
+            <Scripts>
+              <OnClick>self:GetParent():GetParent():OnTestDealSoundClicked()</OnClick>
+            </Scripts>
+          </Button>
+
+          <EditBox parentKey="InsaneThresholdBox" inherits="InputBoxTemplate" numeric="true" autoFocus="false" letters="9">
+            <Size x="54" y="20"/>
+            <Anchors>
+              <Anchor point="LEFT" relativeKey="$parent.InsaneThresholdLabel" relativePoint="RIGHT" x="8" y="0"/>
+            </Anchors>
+            <Scripts>
+              <OnEnterPressed>self:GetParent():GetParent():OnInsaneThresholdCommit(); self:ClearFocus()</OnEnterPressed>
+              <OnEditFocusLost>self:GetParent():GetParent():OnInsaneThresholdCommit()</OnEditFocusLost>
+              <OnEscapePressed>self:ClearFocus()</OnEscapePressed>
+            </Scripts>
+          </EditBox>
+
+          <Frame name="$parentInsaneSoundDropdown" parentKey="InsaneSoundDropdown" inherits="UIDropDownMenuTemplate">
+            <Anchors>
+              <Anchor point="LEFT" relativeKey="$parent.InsaneThresholdBox" relativePoint="RIGHT" x="-8" y="-2"/>
+            </Anchors>
+          </Frame>
+
+          <Button parentKey="TestInsaneSoundButton" inherits="UIPanelButtonTemplate" text="Test">
+            <Size x="38" y="20"/>
+            <Anchors>
+              <Anchor point="LEFT" relativeKey="$parent.InsaneSoundDropdown" relativePoint="RIGHT" x="-10" y="2"/>
+            </Anchors>
+            <Scripts>
+              <OnClick>self:GetParent():GetParent():OnTestInsaneSoundClicked()</OnClick>
+            </Scripts>
+          </Button>
+        </Frames>
+      </Frame>
     </Frames>
   </Frame>
 </Ui>

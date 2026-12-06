@@ -6,7 +6,23 @@ ns.tabRegistered = false
 
 local DEFAULT_MIN_PROFIT = 1
 local DEFAULT_ALARM_THRESHOLD = 100
-local DEFAULT_ALARM_SOUND = "RAID_WARNING"
+local DEFAULT_INSANE_THRESHOLD = 1000
+local DEFAULT_ALARM_SOUND = "DumbListings:FLS_Alright001"
+local DEFAULT_INSANE_SOUND = "DumbListings:VOC_Yeah_So_Easy"
+
+local BUNDLED_AUDIO_PATH = "Interface\\AddOns\\DumbListings\\audio\\"
+local BUNDLED_SOUNDS = {
+  { key = "DumbListings:FLS_Alright001",   label = "FLS Alright 001 (Deal)",   path = BUNDLED_AUDIO_PATH .. "FLS_Alright001.ogg" },
+  { key = "DumbListings:VOC_Yeah_So_Easy", label = "VOC Yeah So Easy (Insane)", path = BUNDLED_AUDIO_PATH .. "VOC_Yeah_So_Easy.ogg" },
+}
+
+local MUTE_CHANNEL_LIST = {
+  { cvar = "Sound_EnableSFX",         label = "Sound Effects (SFX)" },
+  { cvar = "Sound_EnableMusic",       label = "Music" },
+  { cvar = "Sound_EnableAmbience",    label = "Ambience" },
+  { cvar = "Sound_EnableDialog",      label = "Dialog" },
+  { cvar = "Sound_EnableErrorSpeech", label = "Error Speech" },
+}
 
 local BUILTIN_SOUND_KEYS = {
   { key = "RAID_WARNING", label = "Raid Warning" },
@@ -125,6 +141,29 @@ function ns.SetAlarmThreshold(value)
   end
   if DumbListingsDB then
     DumbListingsDB.alarmThreshold = num
+    if type(DumbListingsDB.insaneThreshold) ~= "number" or DumbListingsDB.insaneThreshold <= num then
+      DumbListingsDB.insaneThreshold = num + 1
+    end
+  end
+  return num
+end
+
+function ns.GetInsaneThreshold()
+  local dealMin = ns.GetAlarmThreshold()
+  if DumbListingsDB and type(DumbListingsDB.insaneThreshold) == "number" then
+    return math.max(dealMin + 1, math.floor(DumbListingsDB.insaneThreshold))
+  end
+  return math.max(dealMin + 1, DEFAULT_INSANE_THRESHOLD)
+end
+
+function ns.SetInsaneThreshold(value)
+  local dealMin = ns.GetAlarmThreshold()
+  local num = math.floor(tonumber(value) or DEFAULT_INSANE_THRESHOLD)
+  if num <= dealMin then
+    num = dealMin + 1
+  end
+  if DumbListingsDB then
+    DumbListingsDB.insaneThreshold = num
   end
   return num
 end
@@ -156,12 +195,111 @@ function ns.SetAlarmSound(key)
   return key
 end
 
+function ns.GetInsaneSound()
+  if DumbListingsDB and type(DumbListingsDB.insaneSound) == "string" and DumbListingsDB.insaneSound ~= "" then
+    return DumbListingsDB.insaneSound
+  end
+  return DEFAULT_INSANE_SOUND
+end
+
+function ns.SetInsaneSound(key)
+  if type(key) ~= "string" or key == "" then
+    key = DEFAULT_INSANE_SOUND
+  end
+  if DumbListingsDB then
+    DumbListingsDB.insaneSound = key
+  end
+  return key
+end
+
+function ns.IsMuteOtherChannelsEnabled()
+  return DumbListingsDB and DumbListingsDB.muteOtherChannels == true
+end
+
+function ns.SetMuteOtherChannelsEnabled(enabled)
+  if DumbListingsDB then
+    DumbListingsDB.muteOtherChannels = enabled and true or false
+  end
+end
+
+function ns.GetMuteChannelList()
+  return MUTE_CHANNEL_LIST
+end
+
+function ns.IsChannelMutedInSettings(cvar)
+  if DumbListingsDB and type(DumbListingsDB.muteChannels) == "table" then
+    if DumbListingsDB.muteChannels[cvar] ~= nil then
+      return DumbListingsDB.muteChannels[cvar] == true
+    end
+  end
+  return true
+end
+
+function ns.SetChannelMutedInSettings(cvar, muted)
+  if DumbListingsDB then
+    DumbListingsDB.muteChannels = DumbListingsDB.muteChannels or {}
+    DumbListingsDB.muteChannels[cvar] = muted and true or false
+  end
+end
+
+function ns.RestoreChannelMutes()
+  if not DumbListingsDB or type(DumbListingsDB.savedChannelCVars) ~= "table" then
+    return
+  end
+  for cvar, origVal in pairs(DumbListingsDB.savedChannelCVars) do
+    if SetCVar and origVal ~= nil then
+      SetCVar(cvar, origVal)
+    end
+  end
+  DumbListingsDB.savedChannelCVars = nil
+end
+
+function ns.ApplyChannelMutes(shouldMute)
+  if not shouldMute then
+    ns.RestoreChannelMutes()
+    return
+  end
+  if not DumbListingsDB then
+    return
+  end
+  DumbListingsDB.savedChannelCVars = DumbListingsDB.savedChannelCVars or {}
+  for _, ch in ipairs(MUTE_CHANNEL_LIST) do
+    local cvar = ch.cvar
+    local wantMute = ns.IsChannelMutedInSettings(cvar)
+    if wantMute then
+      if DumbListingsDB.savedChannelCVars[cvar] == nil and GetCVar then
+        DumbListingsDB.savedChannelCVars[cvar] = GetCVar(cvar)
+      end
+      if SetCVar then
+        SetCVar(cvar, "0")
+      end
+    else
+      if DumbListingsDB.savedChannelCVars[cvar] ~= nil then
+        if SetCVar then
+          SetCVar(cvar, DumbListingsDB.savedChannelCVars[cvar])
+        end
+        DumbListingsDB.savedChannelCVars[cvar] = nil
+      end
+    end
+  end
+end
+
 function ns.GetAvailableSounds()
   local entries = {}
   local seen = {}
 
   table.insert(entries, { key = "None", label = "None (Mute)" })
   seen["None"] = true
+
+  table.insert(entries, { isHeader = true, label = "DumbListings (Bundled)" })
+  for _, item in ipairs(BUNDLED_SOUNDS) do
+    table.insert(entries, {
+      key = item.key,
+      label = item.label,
+      value = item.path,
+    })
+    seen[item.key] = true
+  end
 
   table.insert(entries, { isHeader = true, label = "Blizzard Sounds" })
   for _, item in ipairs(BUILTIN_SOUND_KEYS) do
@@ -283,12 +421,29 @@ local function InitSavedVariables()
   if type(DumbListingsDB.alarmThreshold) ~= "number" or DumbListingsDB.alarmThreshold < 1 then
     DumbListingsDB.alarmThreshold = DEFAULT_ALARM_THRESHOLD
   end
+  if type(DumbListingsDB.insaneThreshold) ~= "number" or DumbListingsDB.insaneThreshold <= DumbListingsDB.alarmThreshold then
+    DumbListingsDB.insaneThreshold = math.max(DumbListingsDB.alarmThreshold + 1, DEFAULT_INSANE_THRESHOLD)
+  end
   if type(DumbListingsDB.autoScanEnabled) ~= "boolean" then
     DumbListingsDB.autoScanEnabled = false
   end
   if type(DumbListingsDB.alarmSound) ~= "string" or DumbListingsDB.alarmSound == "" then
     DumbListingsDB.alarmSound = DEFAULT_ALARM_SOUND
   end
+  if type(DumbListingsDB.insaneSound) ~= "string" or DumbListingsDB.insaneSound == "" then
+    DumbListingsDB.insaneSound = DEFAULT_INSANE_SOUND
+  end
+  if type(DumbListingsDB.muteOtherChannels) ~= "boolean" then
+    DumbListingsDB.muteOtherChannels = false
+  end
+  if type(DumbListingsDB.muteChannels) ~= "table" then
+    DumbListingsDB.muteChannels = {}
+    for _, ch in ipairs(MUTE_CHANNEL_LIST) do
+      DumbListingsDB.muteChannels[ch.cvar] = true
+    end
+  end
+  -- Restore any leftover muted channels from a previous crash/disconnect
+  ns.RestoreChannelMutes()
 end
 
 local function RegisterAuctionatorTab()
@@ -312,6 +467,7 @@ local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_LOGIN")
 eventFrame:RegisterEvent("AUCTION_HOUSE_CLOSED")
+eventFrame:RegisterEvent("PLAYER_LOGOUT")
 
 eventFrame:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" then
@@ -324,6 +480,7 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
   elseif event == "PLAYER_LOGIN" then
     RegisterAuctionatorTab()
   elseif event == "AUCTION_HOUSE_CLOSED" then
+    ns.RestoreChannelMutes()
     if ns.Scanner and ns.Scanner.OnAuctionHouseClosed then
       ns.Scanner:OnAuctionHouseClosed()
     end
@@ -333,5 +490,7 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
     if ns.Tab and ns.Tab.Refresh then
       ns.Tab:Refresh()
     end
+  elseif event == "PLAYER_LOGOUT" then
+    ns.RestoreChannelMutes()
   end
 end)

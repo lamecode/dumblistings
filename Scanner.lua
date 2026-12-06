@@ -92,17 +92,26 @@ local function CheckAndPlayAlarm()
   if not ns.IsAutoScanEnabled or not ns.IsAutoScanEnabled() then
     return
   end
-  local threshold = ns.GetAlarmThreshold and ns.GetAlarmThreshold() or 100
-  local hasAlarmDeal = false
+  local dealThreshold = ns.GetAlarmThreshold and ns.GetAlarmThreshold() or 100
+  local insaneThreshold = ns.GetInsaneThreshold and ns.GetInsaneThreshold() or 1000
+  local maxProfit = 0
   for _, deal in ipairs(state.deals) do
-    if (deal.totalProfit or 0) >= threshold then
-      hasAlarmDeal = true
-      break
+    local p = deal.totalProfit or 0
+    if p > maxProfit then
+      maxProfit = p
     end
   end
-  if hasAlarmDeal then
+
+  local soundToPlay = nil
+  if maxProfit >= insaneThreshold then
+    soundToPlay = ns.GetInsaneSound and ns.GetInsaneSound() or nil
+  elseif maxProfit >= dealThreshold then
+    soundToPlay = ns.GetAlarmSound and ns.GetAlarmSound() or nil
+  end
+
+  if soundToPlay then
     if ns.PlayAlarmSound then
-      ns.PlayAlarmSound()
+      ns.PlayAlarmSound(soundToPlay)
     else
       local soundID = (SOUNDKIT and SOUNDKIT.RAID_WARNING) or 8959
       if PlaySound then
@@ -559,16 +568,23 @@ function Scanner:SetAutoScan(enabled)
   if ns.SetAutoScanEnabled then
     ns.SetAutoScanEnabled(enabled)
   end
+  if ns.ApplyChannelMutes then
+    ns.ApplyChannelMutes(enabled and ns.IsMuteOtherChannelsEnabled and ns.IsMuteOtherChannelsEnabled())
+  end
   if enabled then
     if AuctionHouseFrame and AuctionHouseFrame:IsShown() then
       if not state.isScanning then
         self:Start(ns.GetMinProfit())
+      else
+        NotifyUI()
       end
     end
   else
     CancelAutoScanTimer()
     if not state.isScanning then
       UpdateStatus("Autoscan disabled.")
+    else
+      NotifyUI()
     end
   end
 end
@@ -578,6 +594,9 @@ function Scanner:Stop()
   CancelAutoScanTimer()
   if ns.SetAutoScanEnabled then
     ns.SetAutoScanEnabled(false)
+  end
+  if ns.RestoreChannelMutes then
+    ns.RestoreChannelMutes()
   end
   if not state.isScanning then
     NotifyUI()
@@ -599,6 +618,9 @@ end
 function Scanner:OnAuctionHouseClosed()
   CancelTimers()
   CancelAutoScanTimer()
+  if ns.RestoreChannelMutes then
+    ns.RestoreChannelMutes()
+  end
   state.isScanning = false
   state.browseComplete = false
   state.activeSubSearchKey = nil
