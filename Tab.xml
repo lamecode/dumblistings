@@ -266,6 +266,17 @@
         </Scripts>
       </EditBox>
 
+      <Button parentKey="AutoScanHelpButton" inherits="UIPanelButtonTemplate" text="?">
+        <Size x="22" y="22"/>
+        <Anchors>
+          <Anchor point="LEFT" relativeKey="$parent.AlarmThresholdBox" relativePoint="RIGHT" x="4" y="0"/>
+        </Anchors>
+        <Scripts>
+          <OnEnter>self:GetParent():OnAutoScanHelpEnter(self)</OnEnter>
+          <OnLeave>GameTooltip:Hide()</OnLeave>
+        </Scripts>
+      </Button>
+
       <Button parentKey="ClearButton" inherits="UIPanelButtonTemplate" text="Clear Results">
         <Size x="100" y="24"/>
         <Anchors>

@@ -48,6 +48,9 @@ function DumbListingsTabMixin:OnLoad()
   if self.MinProfitBox then
     self.MinProfitBox:SetText(tostring(ns.GetMinProfit()))
   end
+  if self.AlarmThresholdLabel then
+    self.AlarmThresholdLabel:SetText("Alarm >= |TInterface\\MoneyFrame\\UI-CopperIcon:12:12:0:0|t:")
+  end
   if self.AlarmThresholdBox then
     self.AlarmThresholdBox:SetText(tostring(ns.GetAlarmThreshold()))
   end
@@ -63,6 +66,9 @@ end
 function DumbListingsTabMixin:OnShow()
   if self.MinProfitBox then
     self.MinProfitBox:SetText(tostring(ns.GetMinProfit()))
+  end
+  if self.AlarmThresholdLabel then
+    self.AlarmThresholdLabel:SetText("Alarm >= |TInterface\\MoneyFrame\\UI-CopperIcon:12:12:0:0|t:")
   end
   if self.AlarmThresholdBox then
     self.AlarmThresholdBox:SetText(tostring(ns.GetAlarmThreshold()))
@@ -199,6 +205,20 @@ function DumbListingsTabMixin:OnTestSoundClicked()
   if ns.PlayAlarmSound then
     ns.PlayAlarmSound()
   end
+end
+
+function DumbListingsTabMixin:OnAutoScanHelpEnter(anchorFrame)
+  GameTooltip:SetOwner(anchorFrame or self, "ANCHOR_TOP")
+  GameTooltip:SetText("Autoscan & Alarm", 1, 0.82, 0)
+  GameTooltip:AddLine("When Autoscan (2m) is checked, DumbListings automatically scans the Auction House every 2 minutes while the AH window is open.", 1, 1, 1, true)
+  GameTooltip:AddLine(" ", 1, 1, 1)
+  GameTooltip:AddLine("If any deal has a Total Profit at or above the Alarm threshold (entered in copper), your selected alarm sound plays and the WoW taskbar icon flashes.", 1, 1, 1, true)
+  GameTooltip:AddLine(" ", 1, 1, 1)
+  GameTooltip:AddLine("Copper conversion:", 1, 0.82, 0)
+  GameTooltip:AddLine("100 = 1s  |  1000 = 10s  |  10000 = 1g", 0.8, 1, 0.8)
+  GameTooltip:AddLine(" ", 1, 1, 1)
+  GameTooltip:AddLine("Tip: Enable 'Sound in Background' in WoW Audio settings to hear the alarm while alt-tabbed.", 0.7, 0.85, 1, true)
+  GameTooltip:Show()
 end
 
 function DumbListingsTabMixin:OnAutoScanClicked(checked)
