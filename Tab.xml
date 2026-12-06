@@ -72,12 +72,18 @@
       <OnLoad method="OnLoad"/>
       <OnShow method="OnShow"/>
       <OnHide method="OnHide"/>
+      <OnUpdate method="OnUpdate"/>
     </Scripts>
     <Layers>
       <Layer level="ARTWORK">
         <FontString parentKey="MinProfitLabel" inherits="GameFontNormalSmall" text="Min Profit (copper):">
           <Anchors>
             <Anchor point="TOPLEFT" x="192" y="-16"/>
+          </Anchors>
+        </FontString>
+        <FontString parentKey="LastScanText" inherits="GameFontHighlightSmall" justifyH="LEFT" text="Last scan: --">
+          <Anchors>
+            <Anchor point="TOPLEFT" x="392" y="-16"/>
           </Anchors>
         </FontString>
         <FontString parentKey="TotalPotentialProfitText" inherits="GameFontNormal" justifyH="RIGHT" text="Total Potential Profit: 0c">

@@ -30,6 +30,7 @@ local state = {
   subSearchTimeoutTimer = nil,
   browseMoreTimer = nil,
   autoScanTimer = nil,
+  lastScanTime = nil,
   deals = {},
   statusText = "Ready. Click Start Scan to search for deals.",
 }
@@ -132,6 +133,7 @@ end
 
 local function FinishScan()
   state.isScanning = false
+  state.lastScanTime = GetTime()
   CheckAndPlayAlarm()
   ScheduleAutoScan()
   local suffix = (ns.IsAutoScanEnabled and ns.IsAutoScanEnabled()) and " [Autoscan: 2m]" or ""
@@ -618,6 +620,10 @@ end
 
 function Scanner:GetStatusText()
   return state.statusText
+end
+
+function Scanner:GetLastScanTime()
+  return state.lastScanTime
 end
 
 function Scanner:SetStatusText(text)

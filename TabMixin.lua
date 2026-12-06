@@ -54,6 +54,7 @@ function DumbListingsTabMixin:OnLoad()
   if self.AutoScanCheck then
     self.AutoScanCheck:SetChecked(ns.IsAutoScanEnabled())
   end
+  self.elapsedSinceUpdate = 0
   self:InitAlarmSoundDropdown()
 
   self:Refresh()
@@ -77,6 +78,37 @@ end
 
 function DumbListingsTabMixin:OnHide()
   GameTooltip:Hide()
+end
+
+function DumbListingsTabMixin:OnUpdate(elapsed)
+  self.elapsedSinceUpdate = (self.elapsedSinceUpdate or 0) + elapsed
+  if self.elapsedSinceUpdate >= 0.5 then
+    self.elapsedSinceUpdate = 0
+    self:UpdateLastScanText()
+  end
+end
+
+function DumbListingsTabMixin:UpdateLastScanText()
+  if not self.LastScanText then
+    return
+  end
+  local lastTime = ns.Scanner and ns.Scanner:GetLastScanTime()
+  if not lastTime then
+    self.LastScanText:SetText("Last scan: --")
+    return
+  end
+  local diff = math.max(0, math.floor(GetTime() - lastTime))
+  if diff < 60 then
+    self.LastScanText:SetText(string.format("Last scan: %ds ago", diff))
+  elseif diff < 3600 then
+    local mins = math.floor(diff / 60)
+    local secs = diff % 60
+    self.LastScanText:SetText(string.format("Last scan: %dm %ds ago", mins, secs))
+  else
+    local hours = math.floor(diff / 3600)
+    local mins = math.floor((diff % 3600) / 60)
+    self.LastScanText:SetText(string.format("Last scan: %dh %dm ago", hours, mins))
+  end
 end
 
 function DumbListingsTabMixin:OnStartScanClicked()
@@ -236,6 +268,7 @@ function DumbListingsTabMixin:Refresh()
   if self.StatusText and ns.Scanner then
     self.StatusText:SetText(ns.Scanner:GetStatusText())
   end
+  self:UpdateLastScanText()
 
   if self.TotalPotentialProfitText and ns.Scanner then
     self.TotalPotentialProfitText:SetText(
