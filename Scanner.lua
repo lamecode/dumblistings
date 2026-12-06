@@ -357,6 +357,16 @@ local function HandleItemSearchResults(updatedItemKey)
 
   local numResults = C_AuctionHouse.GetNumItemSearchResults(updatedItemKey) or 0
   local addedAny = false
+  local grouped = {}
+  local groupOrder = {}
+
+  local targetKeyStr = SerializeItemKey(updatedItemKey)
+  for i = #state.deals, 1, -1 do
+    local d = state.deals[i]
+    if not d.isCommodity and SerializeItemKey(d.itemKey) == targetKeyStr then
+      table.remove(state.deals, i)
+    end
+  end
 
   for i = 1, numResults do
     local info = C_AuctionHouse.GetItemSearchResultInfo(updatedItemKey, i)
@@ -378,26 +388,40 @@ local function HandleItemSearchResults(updatedItemKey)
       end
 
       if sellPrice and sellPrice > 0 and unitBuyout < sellPrice then
-        local totalBuyout = unitBuyout * quantity
-        local totalProfit = (sellPrice - unitBuyout) * quantity
-        if totalProfit >= state.minProfit then
-          table.insert(state.deals, {
+        local resolvedLink = info.itemLink or itemLink
+        local resolvedName = itemName or ("Item #" .. tostring(updatedItemKey.itemID))
+        local groupKey = tostring(resolvedLink or resolvedName) .. ":" .. tostring(unitBuyout) .. ":" .. tostring(sellPrice)
+        local existing = grouped[groupKey]
+        if existing then
+          existing.quantity = existing.quantity + quantity
+          existing.totalBuyout = existing.totalBuyout + (unitBuyout * quantity)
+          existing.totalProfit = existing.totalProfit + ((sellPrice - unitBuyout) * quantity)
+        else
+          local entry = {
             isCommodity = false,
             auctionID = info.auctionID,
             itemID = updatedItemKey.itemID,
             itemKey = updatedItemKey,
-            itemLink = info.itemLink or itemLink,
-            itemName = itemName or ("Item #" .. tostring(updatedItemKey.itemID)),
+            itemLink = resolvedLink,
+            itemName = resolvedName,
             icon = itemTexture or (GetItemIconByIDCompat and GetItemIconByIDCompat(updatedItemKey.itemID)),
             quantity = quantity,
             unitBuyout = unitBuyout,
-            totalBuyout = totalBuyout,
+            totalBuyout = unitBuyout * quantity,
             unitVendor = sellPrice,
-            totalProfit = totalProfit,
-          })
-          addedAny = true
+            totalProfit = (sellPrice - unitBuyout) * quantity,
+          }
+          grouped[groupKey] = entry
+          table.insert(groupOrder, entry)
         end
       end
+    end
+  end
+
+  for _, entry in ipairs(groupOrder) do
+    if entry.totalProfit >= state.minProfit then
+      table.insert(state.deals, entry)
+      addedAny = true
     end
   end
 
