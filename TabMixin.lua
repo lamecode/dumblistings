@@ -1,6 +1,6 @@
 local _, ns = ...
 
-local NUM_VISIBLE_ROWS = 10
+local NUM_VISIBLE_ROWS = 9
 local ROW_HEIGHT = 24
 
 DumbListingsTabMixin = {}
