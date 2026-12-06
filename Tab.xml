@@ -265,7 +265,7 @@
             </FontString>
             <FontString parentKey="InsaneThresholdLabel" inherits="GameFontNormalSmall" text="Insane Deal &gt;= c:">
               <Anchors>
-                <Anchor point="TOPLEFT" x="392" y="-40"/>
+                <Anchor point="TOPLEFT" x="260" y="-40"/>
               </Anchors>
             </FontString>
           </Layer>
@@ -317,11 +317,21 @@
             </Anchors>
           </Frame>
 
+          <Button parentKey="SettingsButton" inherits="UIPanelButtonTemplate" text="Settings">
+            <Size x="74" y="22"/>
+            <Anchors>
+              <Anchor point="TOPRIGHT" x="-8" y="-6"/>
+            </Anchors>
+            <Scripts>
+              <OnClick>self:GetParent():GetParent():OnSettingsClicked()</OnClick>
+            </Scripts>
+          </Button>
+
           <!-- Row 2: Deal Warning & Insane Deal Warning -->
           <EditBox parentKey="DealThresholdBox" inherits="InputBoxTemplate" numeric="true" autoFocus="false" letters="9">
-            <Size x="54" y="20"/>
+            <Size x="70" y="20"/>
             <Anchors>
-              <Anchor point="LEFT" relativeKey="$parent.DealThresholdLabel" relativePoint="RIGHT" x="8" y="0"/>
+              <Anchor point="LEFT" relativeKey="$parent.DealThresholdLabel" relativePoint="RIGHT" x="10" y="0"/>
             </Anchors>
             <Scripts>
               <OnEnterPressed>self:GetParent():GetParent():OnDealThresholdCommit(); self:ClearFocus()</OnEnterPressed>
@@ -330,26 +340,10 @@
             </Scripts>
           </EditBox>
 
-          <Frame name="$parentDealSoundDropdown" parentKey="DealSoundDropdown" inherits="UIDropDownMenuTemplate">
-            <Anchors>
-              <Anchor point="LEFT" relativeKey="$parent.DealThresholdBox" relativePoint="RIGHT" x="-8" y="-2"/>
-            </Anchors>
-          </Frame>
-
-          <Button parentKey="TestDealSoundButton" inherits="UIPanelButtonTemplate" text="Test">
-            <Size x="38" y="20"/>
-            <Anchors>
-              <Anchor point="LEFT" relativeKey="$parent.DealSoundDropdown" relativePoint="RIGHT" x="-10" y="2"/>
-            </Anchors>
-            <Scripts>
-              <OnClick>self:GetParent():GetParent():OnTestDealSoundClicked()</OnClick>
-            </Scripts>
-          </Button>
-
           <EditBox parentKey="InsaneThresholdBox" inherits="InputBoxTemplate" numeric="true" autoFocus="false" letters="9">
-            <Size x="54" y="20"/>
+            <Size x="70" y="20"/>
             <Anchors>
-              <Anchor point="LEFT" relativeKey="$parent.InsaneThresholdLabel" relativePoint="RIGHT" x="8" y="0"/>
+              <Anchor point="LEFT" relativeKey="$parent.InsaneThresholdLabel" relativePoint="RIGHT" x="10" y="0"/>
             </Anchors>
             <Scripts>
               <OnEnterPressed>self:GetParent():GetParent():OnInsaneThresholdCommit(); self:ClearFocus()</OnEnterPressed>
@@ -357,22 +351,6 @@
               <OnEscapePressed>self:ClearFocus()</OnEscapePressed>
             </Scripts>
           </EditBox>
-
-          <Frame name="$parentInsaneSoundDropdown" parentKey="InsaneSoundDropdown" inherits="UIDropDownMenuTemplate">
-            <Anchors>
-              <Anchor point="LEFT" relativeKey="$parent.InsaneThresholdBox" relativePoint="RIGHT" x="-8" y="-2"/>
-            </Anchors>
-          </Frame>
-
-          <Button parentKey="TestInsaneSoundButton" inherits="UIPanelButtonTemplate" text="Test">
-            <Size x="38" y="20"/>
-            <Anchors>
-              <Anchor point="LEFT" relativeKey="$parent.InsaneSoundDropdown" relativePoint="RIGHT" x="-10" y="2"/>
-            </Anchors>
-            <Scripts>
-              <OnClick>self:GetParent():GetParent():OnTestInsaneSoundClicked()</OnClick>
-            </Scripts>
-          </Button>
         </Frames>
       </Frame>
     </Frames>

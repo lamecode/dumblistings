@@ -9,6 +9,8 @@ local DEFAULT_ALARM_THRESHOLD = 100
 local DEFAULT_INSANE_THRESHOLD = 1000
 local DEFAULT_ALARM_SOUND = "DumbListings:FLS_Alright001"
 local DEFAULT_INSANE_SOUND = "DumbListings:VOC_Yeah_So_Easy"
+local DEFAULT_AFK_SOUND = "ALARM_CLOCK_WARNING_2"
+local DEFAULT_AFK_MINUTES = 27
 local IGNORE_DURATION_SECONDS = 7200
 
 local BUNDLED_AUDIO_PATH = "Interface\\AddOns\\DumbListings\\audio\\"
@@ -209,6 +211,54 @@ function ns.SetInsaneSound(key)
   end
   if DumbListingsDB then
     DumbListingsDB.insaneSound = key
+  end
+  return key
+end
+
+function ns.IsAfkAlertEnabled()
+  if DumbListingsDB and type(DumbListingsDB.afkAlertEnabled) == "boolean" then
+    return DumbListingsDB.afkAlertEnabled
+  end
+  return true
+end
+
+function ns.SetAfkAlertEnabled(enabled)
+  if DumbListingsDB then
+    DumbListingsDB.afkAlertEnabled = enabled and true or false
+  end
+end
+
+function ns.GetAfkAlertMinutes()
+  if DumbListingsDB and type(DumbListingsDB.afkAlertMinutes) == "number" then
+    return math.max(1, math.floor(DumbListingsDB.afkAlertMinutes))
+  end
+  return DEFAULT_AFK_MINUTES
+end
+
+function ns.SetAfkAlertMinutes(minutes)
+  local num = math.floor(tonumber(minutes) or DEFAULT_AFK_MINUTES)
+  if num < 1 then
+    num = 1
+  end
+  if DumbListingsDB then
+    DumbListingsDB.afkAlertMinutes = num
+  end
+  return num
+end
+
+function ns.GetAfkAlertSound()
+  if DumbListingsDB and type(DumbListingsDB.afkAlertSound) == "string" and DumbListingsDB.afkAlertSound ~= "" then
+    return DumbListingsDB.afkAlertSound
+  end
+  return DEFAULT_AFK_SOUND
+end
+
+function ns.SetAfkAlertSound(key)
+  if type(key) ~= "string" or key == "" then
+    key = DEFAULT_AFK_SOUND
+  end
+  if DumbListingsDB then
+    DumbListingsDB.afkAlertSound = key
   end
   return key
 end
@@ -456,6 +506,15 @@ local function InitSavedVariables()
   end
   if type(DumbListingsDB.insaneSound) ~= "string" or DumbListingsDB.insaneSound == "" then
     DumbListingsDB.insaneSound = DEFAULT_INSANE_SOUND
+  end
+  if type(DumbListingsDB.afkAlertEnabled) ~= "boolean" then
+    DumbListingsDB.afkAlertEnabled = true
+  end
+  if type(DumbListingsDB.afkAlertMinutes) ~= "number" or DumbListingsDB.afkAlertMinutes < 1 then
+    DumbListingsDB.afkAlertMinutes = DEFAULT_AFK_MINUTES
+  end
+  if type(DumbListingsDB.afkAlertSound) ~= "string" or DumbListingsDB.afkAlertSound == "" then
+    DumbListingsDB.afkAlertSound = DEFAULT_AFK_SOUND
   end
   if type(DumbListingsDB.muteOtherChannels) ~= "boolean" then
     DumbListingsDB.muteOtherChannels = false

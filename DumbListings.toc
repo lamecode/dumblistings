@@ -2,11 +2,12 @@
 ## Title: DumbListings
 ## Notes: Scans the Auction House for listings priced below vendor sell value inside an Auctionator tab.
 ## Author: DumbListings
-## Version: 1.0.1
+## Version: 1.1.1
 ## Dependencies: Auctionator
 ## SavedVariables: DumbListingsDB
 
 Core.lua
+Settings.lua
 Scanner.lua
 Buyer.lua
 TabMixin.lua

@@ -83,8 +83,6 @@ function DumbListingsTabMixin:OnLoad()
     if panel.MuteOtherCheck then
       panel.MuteOtherCheck:SetChecked(ns.IsMuteOtherChannelsEnabled())
     end
-    self:InitSoundDropdown(panel.DealSoundDropdown, ns.GetAlarmSound, ns.SetAlarmSound)
-    self:InitSoundDropdown(panel.InsaneSoundDropdown, ns.GetInsaneSound, ns.SetInsaneSound)
     self:InitMuteChannelsDropdown(panel.MuteChannelsDropdown)
   end
 
@@ -105,12 +103,6 @@ function DumbListingsTabMixin:OnShow()
     end
     if panel.MuteOtherCheck then
       panel.MuteOtherCheck:SetChecked(ns.IsMuteOtherChannelsEnabled())
-    end
-    if panel.DealSoundDropdown and UIDropDownMenu_SetText then
-      UIDropDownMenu_SetText(panel.DealSoundDropdown, ns.GetAlarmSoundLabel(ns.GetAlarmSound()))
-    end
-    if panel.InsaneSoundDropdown and UIDropDownMenu_SetText then
-      UIDropDownMenu_SetText(panel.InsaneSoundDropdown, ns.GetAlarmSoundLabel(ns.GetInsaneSound()))
     end
   end
   self:Refresh()
@@ -149,35 +141,6 @@ function DumbListingsTabMixin:UpdateLastScanText()
     local mins = math.floor((diff % 3600) / 60)
     self.LastScanText:SetText(string.format("Last scan: %dh %dm ago", hours, mins))
   end
-end
-
-function DumbListingsTabMixin:InitSoundDropdown(dropdown, getter, setter)
-  if not dropdown or not UIDropDownMenu_Initialize then
-    return
-  end
-  UIDropDownMenu_SetWidth(dropdown, 108)
-  UIDropDownMenu_Initialize(dropdown, function(_, level)
-    local current = getter()
-    for _, entry in ipairs(ns.GetAvailableSounds()) do
-      local info = UIDropDownMenu_CreateInfo()
-      if entry.isHeader then
-        info.text = entry.label
-        info.isTitle = true
-        info.notCheckable = true
-      else
-        info.text = entry.label
-        info.value = entry.key
-        info.checked = (entry.key == current)
-        info.func = function()
-          setter(entry.key)
-          UIDropDownMenu_SetText(dropdown, entry.label)
-          ns.PlayAlarmSound(entry.key)
-        end
-      end
-      UIDropDownMenu_AddButton(info, level)
-    end
-  end)
-  UIDropDownMenu_SetText(dropdown, ns.GetAlarmSoundLabel(getter()))
 end
 
 function DumbListingsTabMixin:InitMuteChannelsDropdown(dropdown)
@@ -299,15 +262,9 @@ function DumbListingsTabMixin:OnMuteOtherClicked(checked)
   end
 end
 
-function DumbListingsTabMixin:OnTestDealSoundClicked()
-  if ns.PlayAlarmSound then
-    ns.PlayAlarmSound(ns.GetAlarmSound())
-  end
-end
-
-function DumbListingsTabMixin:OnTestInsaneSoundClicked()
-  if ns.PlayAlarmSound then
-    ns.PlayAlarmSound(ns.GetInsaneSound())
+function DumbListingsTabMixin:OnSettingsClicked()
+  if ns.OpenSettings then
+    ns.OpenSettings()
   end
 end
 
