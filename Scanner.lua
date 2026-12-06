@@ -100,9 +100,13 @@ local function CheckAndPlayAlarm()
     end
   end
   if hasAlarmDeal then
-    local soundID = (SOUNDKIT and SOUNDKIT.RAID_WARNING) or 8959
-    if PlaySound then
-      PlaySound(soundID, "Master")
+    if ns.PlayAlarmSound then
+      ns.PlayAlarmSound()
+    else
+      local soundID = (SOUNDKIT and SOUNDKIT.RAID_WARNING) or 8959
+      if PlaySound then
+        PlaySound(soundID, "Master")
+      end
     end
     if FlashClientIcon then
       FlashClientIcon()

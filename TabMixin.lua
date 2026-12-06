@@ -54,6 +54,7 @@ function DumbListingsTabMixin:OnLoad()
   if self.AutoScanCheck then
     self.AutoScanCheck:SetChecked(ns.IsAutoScanEnabled())
   end
+  self:InitAlarmSoundDropdown()
 
   self:Refresh()
 end
@@ -67,6 +68,9 @@ function DumbListingsTabMixin:OnShow()
   end
   if self.AutoScanCheck then
     self.AutoScanCheck:SetChecked(ns.IsAutoScanEnabled())
+  end
+  if self.AlarmSoundDropdown and UIDropDownMenu_SetText then
+    UIDropDownMenu_SetText(self.AlarmSoundDropdown, ns.GetAlarmSoundLabel())
   end
   self:Refresh()
 end
@@ -126,6 +130,42 @@ function DumbListingsTabMixin:OnAlarmThresholdChanged()
     if val and val >= 1 then
       ns.SetAlarmThreshold(val)
     end
+  end
+end
+
+function DumbListingsTabMixin:InitAlarmSoundDropdown()
+  if not self.AlarmSoundDropdown or not UIDropDownMenu_Initialize then
+    return
+  end
+  local dropdown = self.AlarmSoundDropdown
+  UIDropDownMenu_SetWidth(dropdown, 130)
+  UIDropDownMenu_Initialize(dropdown, function(_, level)
+    local current = ns.GetAlarmSound()
+    for _, entry in ipairs(ns.GetAvailableSounds()) do
+      local info = UIDropDownMenu_CreateInfo()
+      if entry.isHeader then
+        info.text = entry.label
+        info.isTitle = true
+        info.notCheckable = true
+      else
+        info.text = entry.label
+        info.value = entry.key
+        info.checked = (entry.key == current)
+        info.func = function()
+          ns.SetAlarmSound(entry.key)
+          UIDropDownMenu_SetText(dropdown, entry.label)
+          ns.PlayAlarmSound(entry.key)
+        end
+      end
+      UIDropDownMenu_AddButton(info, level)
+    end
+  end)
+  UIDropDownMenu_SetText(dropdown, ns.GetAlarmSoundLabel())
+end
+
+function DumbListingsTabMixin:OnTestSoundClicked()
+  if ns.PlayAlarmSound then
+    ns.PlayAlarmSound()
   end
 end
 
