@@ -9,6 +9,7 @@ local DEFAULT_ALARM_THRESHOLD = 100
 local DEFAULT_INSANE_THRESHOLD = 1000
 local DEFAULT_ALARM_SOUND = "DumbListings:FLS_Alright001"
 local DEFAULT_INSANE_SOUND = "DumbListings:VOC_Yeah_So_Easy"
+local IGNORE_DURATION_SECONDS = 7200
 
 local BUNDLED_AUDIO_PATH = "Interface\\AddOns\\DumbListings\\audio\\"
 local BUNDLED_SOUNDS = {
@@ -242,6 +243,29 @@ function ns.SetChannelMutedInSettings(cvar, muted)
   end
 end
 
+function ns.IgnoreItemForTwoHours(itemID)
+  if not itemID or not DumbListingsDB then
+    return
+  end
+  DumbListingsDB.ignoredItems = DumbListingsDB.ignoredItems or {}
+  DumbListingsDB.ignoredItems[itemID] = time() + IGNORE_DURATION_SECONDS
+end
+
+function ns.IsItemIgnored(itemID)
+  if not itemID or not DumbListingsDB or type(DumbListingsDB.ignoredItems) ~= "table" then
+    return false
+  end
+  local expiresAt = DumbListingsDB.ignoredItems[itemID]
+  if not expiresAt then
+    return false
+  end
+  if expiresAt <= time() then
+    DumbListingsDB.ignoredItems[itemID] = nil
+    return false
+  end
+  return true
+end
+
 function ns.RestoreChannelMutes()
   if not DumbListingsDB or type(DumbListingsDB.savedChannelCVars) ~= "table" then
     return
@@ -440,6 +464,16 @@ local function InitSavedVariables()
     DumbListingsDB.muteChannels = {}
     for _, ch in ipairs(MUTE_CHANNEL_LIST) do
       DumbListingsDB.muteChannels[ch.cvar] = true
+    end
+  end
+  if type(DumbListingsDB.ignoredItems) ~= "table" then
+    DumbListingsDB.ignoredItems = {}
+  else
+    local now = time()
+    for itemID, expiresAt in pairs(DumbListingsDB.ignoredItems) do
+      if type(expiresAt) ~= "number" or expiresAt <= now then
+        DumbListingsDB.ignoredItems[itemID] = nil
+      end
     end
   end
   -- Restore any leftover muted channels from a previous crash/disconnect

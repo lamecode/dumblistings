@@ -11,7 +11,7 @@
         <Texture parentKey="Icon">
           <Size x="20" y="20"/>
           <Anchors>
-            <Anchor point="LEFT" x="6" y="0"/>
+            <Anchor point="LEFT" x="28" y="0"/>
           </Anchors>
         </Texture>
         <FontString parentKey="QtyText" inherits="GameFontHighlightSmall" justifyH="RIGHT">
@@ -41,8 +41,14 @@
       </Layer>
     </Layers>
     <Frames>
+      <Button parentKey="IgnoreButton" inherits="UIPanelButtonTemplate" text="X">
+        <Size x="20" y="20"/>
+        <Anchors>
+          <Anchor point="LEFT" x="4" y="0"/>
+        </Anchors>
+      </Button>
       <Button parentKey="ItemButton">
-        <Size x="214" y="22"/>
+        <Size x="194" y="22"/>
         <Anchors>
           <Anchor point="LEFT" relativeKey="$parent.Icon" relativePoint="RIGHT" x="6" y="0"/>
         </Anchors>

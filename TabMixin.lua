@@ -25,6 +25,22 @@ function DumbListingsTabMixin:OnLoad()
         ns.Buyer:OnOpenClick(parentRow.deal)
       end
     end)
+    if row.IgnoreButton then
+      row.IgnoreButton:SetScript("OnClick", function(btn)
+        local parentRow = btn:GetParent()
+        if parentRow and parentRow.deal and ns.Scanner then
+          ns.Scanner:IgnoreDeal(parentRow.deal)
+        end
+      end)
+      row.IgnoreButton:SetScript("OnEnter", function(btn)
+        GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
+        GameTooltip:SetText("Ignore item for 2 hours", 1, 1, 1)
+        GameTooltip:Show()
+      end)
+      row.IgnoreButton:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+      end)
+    end
     row.ItemButton:SetScript("OnEnter", function(btn)
       local parentRow = btn:GetParent()
       if parentRow and parentRow.deal and parentRow.deal.itemLink then

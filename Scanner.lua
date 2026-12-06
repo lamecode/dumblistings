@@ -174,6 +174,9 @@ local function EvaluateBrowseEntry(itemKey, minPrice, totalQuantity)
   if not itemKey or not itemKey.itemID then
     return
   end
+  if ns.IsItemIgnored and ns.IsItemIgnored(itemKey.itemID) then
+    return
+  end
   if not minPrice or minPrice <= 0 then
     return
   end
@@ -557,7 +560,7 @@ function Scanner:RescanResults(minProfit)
     if not key and deal.itemID then
       key = C_AuctionHouse.MakeItemKey(deal.itemID)
     end
-    if key and key.itemID then
+    if key and key.itemID and not (ns.IsItemIgnored and ns.IsItemIgnored(key.itemID)) then
       local keyStr = SerializeItemKey(key)
       if not seenKeys[keyStr] then
         seenKeys[keyStr] = true
@@ -692,6 +695,21 @@ function Scanner:RemoveDeal(targetDeal)
     end
   end
   return false
+end
+
+function Scanner:IgnoreDeal(targetDeal)
+  if not targetDeal or not targetDeal.itemID then
+    return
+  end
+  if ns.IgnoreItemForTwoHours then
+    ns.IgnoreItemForTwoHours(targetDeal.itemID)
+  end
+  for i = #state.deals, 1, -1 do
+    if state.deals[i].itemID == targetDeal.itemID then
+      table.remove(state.deals, i)
+    end
+  end
+  UpdateStatus(string.format("Ignored %s for 2 hours.", targetDeal.itemName or ("Item #" .. tostring(targetDeal.itemID))))
 end
 
 local eventFrame = CreateFrame("Frame")
