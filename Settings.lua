@@ -9,7 +9,7 @@ title:SetText("DumbListings Settings")
 
 local subtitle = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
-subtitle:SetText("Configure Deal Warning, Insane Deal Warning, and Autoscan AFK Alert sounds.")
+subtitle:SetText("Configure Deal Warning and Insane Deal Warning sounds.")
 
 local function CreateSoundPickerRow(parent, anchorFrame, yOffset, labelText, getter, setter)
   local label = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
@@ -84,72 +84,9 @@ for _, region in ipairs({ panel:GetRegions() }) do
   end
 end
 
--- AFK Alert Section
-local afkHeader = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-afkHeader:SetPoint("TOPLEFT", insaneDD, "BOTTOMLEFT", 16, -24)
-afkHeader:SetText("Autoscan AFK Alert")
-
-local afkCheck = CreateFrame("CheckButton", "DumbListingsSettings_AfkCheck", panel, "UICheckButtonTemplate")
-afkCheck:SetSize(24, 24)
-afkCheck:SetPoint("TOPLEFT", afkHeader, "BOTTOMLEFT", -2, -8)
-if afkCheck.Text then
-  afkCheck.Text:SetText("Enable AFK alert popup & alarm while Autoscan is active")
-  afkCheck.Text:SetFontObject(GameFontHighlight)
-end
-afkCheck:SetScript("OnClick", function(self)
-  ns.SetAfkAlertEnabled(self:GetChecked())
-  if ns.Scanner and ns.Scanner.OnAfkSettingsChanged then
-    ns.Scanner:OnAfkSettingsChanged()
-  end
-end)
-
-local afkMinLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-afkMinLabel:SetPoint("TOPLEFT", afkCheck, "BOTTOMLEFT", 2, -12)
-afkMinLabel:SetText("Alert after (minutes):")
-
-local afkMinBox = CreateFrame("EditBox", "DumbListingsSettings_AfkMinutes", panel, "InputBoxTemplate")
-afkMinBox:SetSize(60, 22)
-afkMinBox:SetAutoFocus(false)
-afkMinBox:SetNumeric(true)
-afkMinBox:SetMaxLetters(4)
-afkMinBox:SetPoint("LEFT", afkMinLabel, "RIGHT", 12, 0)
-
-local function CommitAfkMinutes()
-  local val = afkMinBox:GetNumber()
-  local saved = ns.SetAfkAlertMinutes(val)
-  afkMinBox:SetText(tostring(saved))
-  if ns.Scanner and ns.Scanner.OnAfkSettingsChanged then
-    ns.Scanner:OnAfkSettingsChanged()
-  end
-end
-
-afkMinBox:SetScript("OnEnterPressed", function(self)
-  CommitAfkMinutes()
-  self:ClearFocus()
-end)
-afkMinBox:SetScript("OnEditFocusLost", function()
-  CommitAfkMinutes()
-end)
-afkMinBox:SetScript("OnEscapePressed", function(self)
-  self:SetText(tostring(ns.GetAfkAlertMinutes()))
-  self:ClearFocus()
-end)
-
-local afkDD, initAfkDD = CreateSoundPickerRow(
-  panel,
-  afkMinLabel,
-  -18,
-  "AFK Alert Sound",
-  function() return ns.GetAfkAlertSound() end,
-  function(k) return ns.SetAfkAlertSound(k) end
-)
-
 panel:SetScript("OnShow", function()
   initDealDD()
   initInsaneDD()
-  initAfkDD()
-  afkCheck:SetChecked(ns.IsAfkAlertEnabled())
-  afkMinBox:SetText(tostring(ns.GetAfkAlertMinutes()))
 end)
 
 local registered = false

@@ -30,8 +30,6 @@ local state = {
   subSearchTimeoutTimer = nil,
   browseMoreTimer = nil,
   autoScanTimer = nil,
-  afkTimer = nil,
-  afkRingTicker = nil,
   lastScanTime = nil,
   deals = {},
   statusText = "Ready. Click Start Scan to search for deals.",
@@ -87,103 +85,6 @@ local function CancelAutoScanTimer()
   if state.autoScanTimer then
     state.autoScanTimer:Cancel()
     state.autoScanTimer = nil
-  end
-end
-
-local function StopAfkRing()
-  if state.afkRingTicker then
-    state.afkRingTicker:Cancel()
-    state.afkRingTicker = nil
-  end
-end
-
-local function StopAfkAlert()
-  if state.afkTimer then
-    state.afkTimer:Cancel()
-    state.afkTimer = nil
-  end
-  StopAfkRing()
-  if StaticPopup_Hide then
-    StaticPopup_Hide("DUMBLISTINGS_AFK_ALERT")
-  end
-end
-
-local function PlayAfkRingOnce()
-  if ns.PlayAlarmSound and ns.GetAfkAlertSound then
-    ns.PlayAlarmSound(ns.GetAfkAlertSound())
-  else
-    local soundID = (SOUNDKIT and SOUNDKIT.ALARM_CLOCK_WARNING_2) or 8959
-    if PlaySound then
-      PlaySound(soundID, "Master")
-    end
-  end
-  if FlashClientIcon then
-    FlashClientIcon()
-  end
-end
-
-local function StartAfkTimer()
-  if state.afkTimer then
-    state.afkTimer:Cancel()
-    state.afkTimer = nil
-  end
-  if not ns.IsAutoScanEnabled or not ns.IsAutoScanEnabled() then
-    return
-  end
-  if not ns.IsAfkAlertEnabled or not ns.IsAfkAlertEnabled() then
-    return
-  end
-  if not AuctionHouseFrame or not AuctionHouseFrame:IsShown() then
-    return
-  end
-  local delaySeconds = (ns.GetAfkAlertMinutes and ns.GetAfkAlertMinutes() or 27) * 60
-  state.afkTimer = C_Timer.NewTimer(delaySeconds, function()
-    state.afkTimer = nil
-    if not ns.IsAutoScanEnabled or not ns.IsAutoScanEnabled() then
-      return
-    end
-    if not ns.IsAfkAlertEnabled or not ns.IsAfkAlertEnabled() then
-      return
-    end
-    if not StaticPopupDialogs["DUMBLISTINGS_AFK_ALERT"] then
-      StaticPopupDialogs["DUMBLISTINGS_AFK_ALERT"] = {
-        text = "DumbListings Autoscan is still running.\nClick \"I'm here\" to silence this alert.",
-        button1 = "I'm here",
-        OnAccept = function()
-          Scanner:AcknowledgeAfkAlert()
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = false,
-        preferredIndex = 3,
-      }
-    end
-    StaticPopup_Show("DUMBLISTINGS_AFK_ALERT")
-    PlayAfkRingOnce()
-    StopAfkRing()
-    state.afkRingTicker = C_Timer.NewTicker(4, function()
-      if not ns.IsAutoScanEnabled or not ns.IsAutoScanEnabled() then
-        StopAfkAlert()
-        return
-      end
-      PlayAfkRingOnce()
-    end)
-  end)
-end
-
-function Scanner:AcknowledgeAfkAlert()
-  StopAfkRing()
-  StartAfkTimer()
-end
-
-function Scanner:OnAfkSettingsChanged()
-  if not ns.IsAutoScanEnabled or not ns.IsAutoScanEnabled() then
-    return
-  end
-  if ns.IsAfkAlertEnabled and ns.IsAfkAlertEnabled() then
-    StartAfkTimer()
-  else
-    StopAfkAlert()
   end
 end
 
@@ -698,7 +599,6 @@ function Scanner:SetAutoScan(enabled)
     ns.ApplyChannelMutes(enabled and ns.IsMuteOtherChannelsEnabled and ns.IsMuteOtherChannelsEnabled())
   end
   if enabled then
-    StartAfkTimer()
     if AuctionHouseFrame and AuctionHouseFrame:IsShown() then
       if not state.isScanning then
         self:Start(ns.GetMinProfit())
@@ -708,7 +608,6 @@ function Scanner:SetAutoScan(enabled)
     end
   else
     CancelAutoScanTimer()
-    StopAfkAlert()
     if not state.isScanning then
       UpdateStatus("Autoscan disabled.")
     else
@@ -720,7 +619,6 @@ end
 function Scanner:Stop()
   CancelTimers()
   CancelAutoScanTimer()
-  StopAfkAlert()
   if ns.SetAutoScanEnabled then
     ns.SetAutoScanEnabled(false)
   end
@@ -747,7 +645,6 @@ end
 function Scanner:OnAuctionHouseClosed()
   CancelTimers()
   CancelAutoScanTimer()
-  StopAfkAlert()
   if ns.RestoreChannelMutes then
     ns.RestoreChannelMutes()
   end
