@@ -120,3 +120,18 @@ regFrame:RegisterEvent("PLAYER_LOGIN")
 regFrame:SetScript("OnEvent", function()
   ns.RegisterSettingsPanel()
 end)
+
+function DumbListings_OnAddonCompartmentClick()
+  ns.OpenSettings()
+end
+
+function DumbListings_OnAddonCompartmentEnter(_, menuButtonFrame)
+  GameTooltip:SetOwner(menuButtonFrame, "ANCHOR_LEFT")
+  GameTooltip:SetText("DumbListings")
+  GameTooltip:AddLine("Click: Open settings", 1, 1, 1)
+  GameTooltip:Show()
+end
+
+function DumbListings_OnAddonCompartmentLeave()
+  GameTooltip:Hide()
+end
